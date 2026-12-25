@@ -1,0 +1,18 @@
+import { type Ctx, now } from './ctx.ts';
+
+export interface OutboxRow { id: number; gift_id: string | null; phone: string; channel: string; kind: string; body: string; link: string | null; status: string; at: number }
+export function queue(c: Ctx, m: { gift_id?: string; phone: string; channel: string; kind: string; body: string; link?: string }) {
+  c.db.insert('outbox', { gift_id: m.gift_id ?? null, phone: m.phone, channel: m.channel, kind: m.kind, body: m.body, link: m.link ?? null, at: now(c) });
+}
+const url = (c: Ctx, path: string) => `${c.baseUrl}${path}`;
+
+export function giftMessage(c: Ctx, g: { id: string; token: string; phone: string; name: string; lang: string; sender: string }, kind: 'gift' | 'reminder', channel = 'whatsapp') {
+  const link = `/g/${g.token}`;
+  const body = g.lang === 'en'
+    ? `${kind === 'gift' ? `Hello ${g.name}, ${g.sender} sent you a gift with Avalan.` : `${g.name}, your gift from ${g.sender} is still waiting.`}\nOpen it: ${url(c, link)}\nWe will never ask for your bank details.`
+    : `${kind === 'gift' ? `السلام عليكم ${g.name}، وصلتك هدية من ${g.sender} عبر أفالان.` : `${g.name}، هديتك من ${g.sender} ما زالت بانتظارك.`}\nافتحها هنا: ${url(c, link)}\nلن نطلب منك أي بيانات بنكية.`;
+  queue(c, { gift_id: g.id, phone: g.phone, channel, kind, body, link });
+}
+export function tellPayer(c: Ctx, phone: string | null, kind: string, ar: string, path: string) {
+  if (phone) queue(c, { phone, channel: 'whatsapp', kind, body: `${ar}\n${url(c, path)}`, link: path });
+}
