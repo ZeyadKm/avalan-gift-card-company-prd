@@ -71,7 +71,7 @@ function Person({ p, batch, approver, reload }: { p: Detail['people'][number]; b
   const live = approver && p.id && p.status !== 'claimed' && p.status !== 'returned';
   return (
     <>
-      <tr data-status={p.status ?? undefined}><th scope="row">{p.name}</th><td dir="ltr">•••• {p.last4}</td><td>{sar(p.amount, l)}</td>{p.status && <td>{l(...STATUS[p.status])}</td>}
+      <tr data-status={p.status ?? undefined}><th scope="row">{p.name}{p.status && <small className="under">{l(...STATUS[p.status])}</small>}</th><td dir="ltr">•••• {p.last4}</td><td>{sar(p.amount, l)}</td>{p.status && <td className="wide">{l(...STATUS[p.status])}</td>}
         {p.id && <td>{live && <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{p.status === 'failed' ? l('أصلح', 'Fix') : l('خيارات', 'Options')}<span className="sr"> {p.name}</span></button>}</td>}</tr>
       {open && live && <tr><td colSpan={5} className="fix">
         {p.status === 'failed' && <form className="inline" onSubmit={(e) => { e.preventDefault(); void send({ action: 'number', phone }); }}><PhoneField label={l('الرقم الصحيح', 'The right number')} required value={phone} onChange={(e) => setPhone(e.target.value)} /><button className="btn" disabled={busy}>{l('حدّث وأرسل', 'Update and send')}</button></form>}
