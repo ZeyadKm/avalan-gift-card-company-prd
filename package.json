@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/readex-pro": "^6.0.0",
+    "@fontsource/aref-ruqaa": "^6.0.0",
     "@fontsource/rakkas": "^6.0.0",
     "@hono/node-server": "^2.2.0",
     "@noble/ciphers": "^2.5.0",
@@ -36,6 +37,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
     "concurrently": "^10.1.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

@@ -1,0 +1,100 @@
+import { type CSSProperties, memo, type ReactNode, useMemo } from 'react';
+import { figure, useLang } from './lib.tsx';
+
+/** Denomination sets the ink, as it does on real notes. */
+export type Ink = 'teal' | 'madder' | 'cobalt' | 'violet' | 'umber';
+export const inkFor = (h: number): Ink => (h < 100_00 ? 'teal' : h < 250_00 ? 'madder' : h < 500_00 ? 'cobalt' : h < 1000_00 ? 'violet' : 'umber');
+
+function dice(seed: string) {
+  let h = 2166136261;
+  for (const ch of seed.trim() || '؟') h = Math.imul(h ^ ch.codePointAt(0)!, 16777619);
+  return () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/** One lathe-cut ring: the same closed curve drawn n times, each a step further round. */
+function ring(r0: number, a: number, b: number, k: number, m: number, n: number) {
+  let d = '';
+  const steps = Math.max(120, k * 14);
+  for (let i = 0; i < n; i++) {
+    const f = (i / n) * Math.PI * 2;
+    for (let s = 0; s <= steps; s++) {
+      const t = (s / steps) * Math.PI * 2, r = r0 + a * Math.cos(k * t + f) + b * Math.cos(m * t - f);
+      d += `${s ? 'L' : 'M'}${(r * Math.cos(t)).toFixed(1)} ${(r * Math.sin(t)).toFixed(1)}`;
+    }
+    d += 'Z';
+  }
+  return d;
+}
+/** The same name always engraves the same rosette. Radius 100. */
+export function engrave(name: string) {
+  const r = dice(name), pick = (lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
+  const k = pick(7, 13);
+  return [
+    ring(82, 9 + r() * 7, 2, k * 2, k, 7),
+    ring(58, 12 + r() * 6, 3 + r() * 3, k, pick(3, 6), 9),
+    ring(37, 5 + r() * 5, 1.5, pick(8, 15), 3, 6),
+  ];
+}
+export const Rosette = memo(function Rosette({ name, className, style }: { name: string; className?: string; style?: CSSProperties }) {
+  const rings = useMemo(() => engrave(name), [name]);
+  return (
+    <svg viewBox="-102 -102 204 204" className={`rosette ${className ?? ''}`} style={style} aria-hidden="true" key={name}>
+      {rings.map((d, i) => <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
+    </svg>
+  );
+});
+
+/** A strip of interleaved waves, used for borders and for the delivery line. */
+export function waves(width: number, height: number, length: number, n: number) {
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const f = (i / n) * Math.PI * 2;
+    for (let x = 0; x <= width; x += length / 14) d += `${x ? 'L' : 'M'}${x.toFixed(1)} ${(height / 2 + (height / 2 - 1) * Math.sin((x / length) * Math.PI * 2 + f)).toFixed(1)}`;
+  }
+  return d;
+}
+const BAND = waves(1000, 26, 62, 6);
+const FIELD = Array.from({ length: 23 }, (_, i) => {
+  let d = '';
+  for (let x = 0; x <= 1000; x += 20) d += `${x ? 'L' : 'M'}${x} ${(i * 21 + 10 * Math.sin(x / 90 + i * 0.5) + 7 * Math.sin(x / 37 - i * 0.3)).toFixed(1)}`;
+  return d;
+}).join('');
+
+export function Note({ name, amount, label, foot, children, className = '', sealed }: {
+  name: string; amount: number | null; label?: ReactNode; foot?: ReactNode; children?: ReactNode; className?: string; sealed?: boolean;
+}) {
+  const { l } = useLang();
+  const len = Math.max(name.length, 4);
+  return (
+    <div className={`note ${className}`} data-ink={amount === null ? undefined : inkFor(amount)} style={{ '--fit': Math.min(1, 9 / len) } as CSSProperties}>
+      <svg className="note-field" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d={FIELD} /></svg>
+      <svg className="note-band" viewBox="0 0 1000 26" preserveAspectRatio="none" aria-hidden="true"><path d={BAND} /></svg>
+      <svg className="note-band note-band-end" viewBox="0 0 1000 26" preserveAspectRatio="none" aria-hidden="true"><path d={BAND} /></svg>
+      <div className="note-seal">
+        <Rosette name={name} />
+        <div className="note-figure">
+          {sealed || amount === null ? <span className="note-closed">{l('هدية', 'Gift')}</span> : <><b>{figure(amount)}</b><span>{l('ريال', 'riyals')}</span></>}
+        </div>
+      </div>
+      <div className="note-body">
+        <span className="note-label">{label ?? l('هدية إلى', 'A gift for')}</span>
+        {children ?? <span className="note-name" dir="auto">{name}</span>}
+        {foot && <span className="note-foot">{foot}</span>}
+      </div>
+    </div>
+  );
+}
+
+const LINE = waves(400, 22, 50, 4);
+/** One unbroken line from sender to recipient. The inked part is how far the gift has come. */
+export function CustodyLine({ stops, at, stopped }: { stops: { label: string; when?: string }[]; at: number; stopped?: boolean }) {
+  const pct = stops.length > 1 ? (Math.max(at, 0) / (stops.length - 1)) * 100 : 0;
+  return (
+    <div className={`line ${stopped ? 'line-stopped' : ''}`}>
+      <div className="line-track" aria-hidden="true">
+        <svg viewBox="0 0 400 22" preserveAspectRatio="none"><path d={LINE} /></svg>
+        <div className="line-done" style={{ '--pct': `${pct}%` } as CSSProperties}><svg viewBox="0 0 400 22" preserveAspectRatio="none"><path d={LINE} /></svg></div>
+      </div>
+      <ol>{stops.map((s, i) => <li key={s.label} data-done={i <= at || undefined} aria-current={i === at ? 'step' : undefined}><span className="line-dot" /><b>{s.label}</b>{s.when && <small>{s.when}</small>}</li>)}</ol>
+    </div>
+  );
+}
