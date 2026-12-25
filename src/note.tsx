@@ -1,5 +1,5 @@
 import { type CSSProperties, memo, type ReactNode, useMemo } from 'react';
-import { figure, useLang } from './lib.tsx';
+import { figure, script, useLang } from './lib.tsx';
 
 /** Denomination sets the ink, as it does on real notes. */
 export type Ink = 'teal' | 'madder' | 'cobalt' | 'violet' | 'umber';
@@ -78,7 +78,7 @@ export function Note({ name, amount, label, foot, children, className = '', seal
       </div>
       <div className="note-body">
         <span className="note-label">{label ?? l('هدية إلى', 'A gift for')}</span>
-        {children ?? <span className="note-name" dir="auto">{name}</span>}
+        {children ?? <span className="note-name" dir="auto" lang={script(name)}>{name}</span>}
         {foot && <span className="note-foot">{foot}</span>}
       </div>
     </div>

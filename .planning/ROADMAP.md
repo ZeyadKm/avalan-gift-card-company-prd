@@ -6,13 +6,13 @@ Money correctness first, then the consumer loop from paying to spending, then th
 
 ## Phases
 
-- [ ] **Phase 1: Foundation** - Ledger, schema, adapters, bilingual shell
-- [ ] **Phase 2: Send** - Home, composer, checkout
-- [ ] **Phase 3: Land** - Delivery, receiving, tracking, returns
-- [ ] **Phase 4: Qattah** - Shared pots
-- [ ] **Phase 5: Business** - Batches, approval, invoice
-- [ ] **Phase 6: Counterparties** - Till, settlement, operations
-- [ ] **Phase 7: Finish** - End-to-end run, accessibility, design review, shareable demo
+- [x] **Phase 1: Foundation** - Ledger, schema, adapters, bilingual shell
+- [x] **Phase 2: Send** - Home, composer, checkout
+- [x] **Phase 3: Land** - Delivery, receiving, tracking, returns
+- [x] **Phase 4: Qattah** - Shared pots
+- [x] **Phase 5: Business** - Batches, approval, invoice
+- [x] **Phase 6: Counterparties** - Till, settlement, operations
+- [x] **Phase 7: Finish** - End-to-end run, accessibility, design review, shareable demo
 
 ## Phase Details
 
@@ -26,7 +26,7 @@ Money correctness first, then the consumer loop from paying to spending, then th
 **Plans**: 1 plan
 
 Plans:
-- [ ] 01-01: Database, ledger, crypto, adapters, i18n
+- [x] 01-01: Database, ledger, crypto, adapters, i18n
 
 ### Phase 2: Send
 **Goal**: A guest can buy one or many gifts
@@ -38,7 +38,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 02-01: Order service, home, composer
+- [x] 02-01: Order service, home, composer
 
 ### Phase 3: Land
 **Goal**: Every gift ends claimed or returned
@@ -51,7 +51,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 03-01: Outbox worker, receive page, tracking page
+- [x] 03-01: Outbox worker, receive page, tracking page
 
 ### Phase 4: Qattah
 **Goal**: A group can give one gift
@@ -63,7 +63,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 04-01: Pot service and pages
+- [x] 04-01: Pot service and pages
 
 ### Phase 5: Business
 **Goal**: A company can reward staff under two-person control
@@ -75,7 +75,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 05-01: Staff auth, batches, invoice
+- [x] 05-01: Staff auth, batches, invoice
 
 ### Phase 6: Counterparties
 **Goal**: Shops can accept gifts and operations can prove the books
@@ -87,7 +87,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 06-01: Till, settlement, operations
+- [x] 06-01: Till, settlement, operations
 
 ### Phase 7: Finish
 **Goal**: Good enough to put in front of a shop or an investor
@@ -99,16 +99,16 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 07-01: End-to-end, design review, demo build
+- [x] 07-01: End-to-end, design review, demo build
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/1 | Not started | - |
-| 2. Send | 0/1 | Not started | - |
-| 3. Land | 0/1 | Not started | - |
-| 4. Qattah | 0/1 | Not started | - |
-| 5. Business | 0/1 | Not started | - |
-| 6. Counterparties | 0/1 | Not started | - |
-| 7. Finish | 0/1 | Not started | - |
+| 1. Foundation | 1/1 | Complete | 2026-12-25 |
+| 2. Send | 1/1 | Complete | 2026-12-25 |
+| 3. Land | 1/1 | Complete | 2026-12-25 |
+| 4. Qattah | 1/1 | Complete | 2026-12-25 |
+| 5. Business | 1/1 | Complete | 2026-12-25 |
+| 6. Counterparties | 1/1 | Complete | 2026-12-25 |
+| 7. Finish | 1/1 | Complete | 2026-12-25 |

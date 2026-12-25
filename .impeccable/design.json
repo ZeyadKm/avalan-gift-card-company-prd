@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T23:30:00Z",
+  "title": "Design System: Avalan",
+  "extensions": {
+    "colorMeta": {
+      "madder-ink": {
+        "role": "primary",
+        "displayName": "Madder Ink",
+        "canonical": "#a8174f",
+        "tonalRamp": [
+          "#3c1021",
+          "#771038",
+          "#aa1750",
+          "#dd1e68",
+          "#e74f8a",
+          "#ee82ac",
+          "#f5b5ce",
+          "#faebf1"
+        ]
+      },
+      "madder-deep": {
+        "role": "neutral",
+        "displayName": "Madder Deep",
+        "canonical": "#5a0a2b",
+        "tonalRamp": [
+          "#3d0f22",
+          "#790d3a",
+          "#ae1353",
+          "#e2196c",
+          "#eb4b8d",
+          "#f17fae",
+          "#f7b4cf",
+          "#faebf1"
+        ]
+      },
+      "madder-paper": {
+        "role": "neutral",
+        "displayName": "Madder Paper",
+        "canonical": "#fbe9ef",
+        "tonalRamp": [
+          "#3a1220",
+          "#721534",
+          "#a31e4a",
+          "#d52761",
+          "#e05584",
+          "#e987a8",
+          "#f2b8cb",
+          "#f9ecf0"
+        ]
+      },
+      "teal-ink": {
+        "role": "primary",
+        "displayName": "Teal Ink",
+        "canonical": "#0a6a60",
+        "tonalRamp": [
+          "#0f3e39",
+          "#0c7b70",
+          "#11b0a0",
+          "#16e6d0",
+          "#48eedc",
+          "#7df3e7",
+          "#b2f8f1",
+          "#eafaf9"
+        ]
+      },
+      "teal-deep": {
+        "role": "neutral",
+        "displayName": "Teal Deep",
+        "canonical": "#04413b",
+        "tonalRamp": [
+          "#0d403b",
+          "#087f73",
+          "#0bb6a5",
+          "#0fedd7",
+          "#42f3e2",
+          "#79f7ea",
+          "#b0faf3",
+          "#eafbf9"
+        ]
+      },
+      "teal-paper": {
+        "role": "neutral",
+        "displayName": "Teal Paper",
+        "canonical": "#e1f3ee",
+        "tonalRamp": [
+          "#1a332c",
+          "#276050",
+          "#378a73",
+          "#48b496",
+          "#70c6ae",
+          "#9ad6c5",
+          "#c3e7dd",
+          "#eef6f4"
+        ]
+      },
+      "cobalt-ink": {
+        "role": "primary",
+        "displayName": "Cobalt Ink",
+        "canonical": "#1c4bb0",
+        "tonalRamp": [
+          "#111f3b",
+          "#133274",
+          "#1b47a7",
+          "#235cd9",
+          "#5280e3",
+          "#84a5eb",
+          "#b7caf4",
+          "#ebf0f9"
+        ]
+      },
+      "cobalt-deep": {
+        "role": "neutral",
+        "displayName": "Cobalt Deep",
+        "canonical": "#0e2a69",
+        "tonalRamp": [
+          "#101e3c",
+          "#103077",
+          "#1744aa",
+          "#1e59de",
+          "#4e7de7",
+          "#82a3ee",
+          "#b5c9f5",
+          "#ebeffa"
+        ]
+      },
+      "cobalt-paper": {
+        "role": "neutral",
+        "displayName": "Cobalt Paper",
+        "canonical": "#e5ecfc",
+        "tonalRamp": [
+          "#0f1d3d",
+          "#0e2e79",
+          "#1443ad",
+          "#1a57e1",
+          "#4b7cea",
+          "#80a2f0",
+          "#b4c8f6",
+          "#ebeffa"
+        ]
+      },
+      "violet-ink": {
+        "role": "primary",
+        "displayName": "Violet Ink",
+        "canonical": "#5b2f9d",
+        "tonalRamp": [
+          "#231736",
+          "#3c1f68",
+          "#562c95",
+          "#703ac1",
+          "#9065d1",
+          "#b092de",
+          "#d1bfec",
+          "#f1edf7"
+        ]
+      },
+      "violet-deep": {
+        "role": "neutral",
+        "displayName": "Violet Deep",
+        "canonical": "#321662",
+        "tonalRamp": [
+          "#211438",
+          "#38196e",
+          "#50239e",
+          "#692ecd",
+          "#8a5bda",
+          "#ac8be5",
+          "#cebbf0",
+          "#f1ecf8"
+        ]
+      },
+      "violet-paper": {
+        "role": "neutral",
+        "displayName": "Violet Paper",
+        "canonical": "#eee7fa",
+        "tonalRamp": [
+          "#211339",
+          "#381770",
+          "#5021a0",
+          "#682bd0",
+          "#8a59dc",
+          "#ac89e7",
+          "#cebaf1",
+          "#f1ecf9"
+        ]
+      },
+      "umber-ink": {
+        "role": "primary",
+        "displayName": "Umber Ink",
+        "canonical": "#8b420c",
+        "tonalRamp": [
+          "#3e230e",
+          "#7c3b0b",
+          "#b2540f",
+          "#e76e14",
+          "#ef8e47",
+          "#f4af7c",
+          "#f8d0b2",
+          "#faf1ea"
+        ]
+      },
+      "umber-deep": {
+        "role": "neutral",
+        "displayName": "Umber Deep",
+        "canonical": "#4c2404",
+        "tonalRamp": [
+          "#40230c",
+          "#803d07",
+          "#b7570a",
+          "#ef710d",
+          "#f59141",
+          "#f8b178",
+          "#fbd1af",
+          "#fbf1ea"
+        ]
+      },
+      "umber-paper": {
+        "role": "neutral",
+        "displayName": "Umber Paper",
+        "canonical": "#f9e8dc",
+        "tonalRamp": [
+          "#3b2312",
+          "#733b14",
+          "#a5551c",
+          "#d76e25",
+          "#e28f54",
+          "#eaaf86",
+          "#f3d0b7",
+          "#f9f1eb"
+        ]
+      },
+      "saffron": {
+        "role": "secondary",
+        "displayName": "Saffron",
+        "canonical": "#f5b82e",
+        "tonalRamp": [
+          "#40300c",
+          "#815b06",
+          "#b88209",
+          "#f0aa0b",
+          "#f6be40",
+          "#f9d177",
+          "#fbe4af",
+          "#fbf6ea"
+        ]
+      },
+      "saffron-text": {
+        "role": "secondary",
+        "displayName": "Saffron Text",
+        "canonical": "#2a1a00",
+        "tonalRamp": [
+          "#432d0a",
+          "#875300",
+          "#c17800",
+          "#fb9c00",
+          "#ffb337",
+          "#ffc971",
+          "#ffdfab",
+          "#fcf5e9"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#191b2a",
+        "tonalRamp": [
+          "#1f212e",
+          "#323654",
+          "#484e79",
+          "#5e659e",
+          "#8187b4",
+          "#a6aaca",
+          "#cacde0",
+          "#f0f0f5"
+        ]
+      },
+      "text-soft": {
+        "role": "neutral",
+        "displayName": "Text Soft",
+        "canonical": "#4d5268",
+        "tonalRamp": [
+          "#22242b",
+          "#393d4d",
+          "#52576f",
+          "#6b7290",
+          "#8c91aa",
+          "#adb1c3",
+          "#cfd1db",
+          "#f1f1f4"
+        ]
+      },
+      "stop": {
+        "role": "neutral",
+        "displayName": "Stop",
+        "canonical": "#ad1f1f",
+        "tonalRamp": [
+          "#3a1212",
+          "#721414",
+          "#a41d1d",
+          "#d52626",
+          "#e15555",
+          "#e98787",
+          "#f2b8b8",
+          "#f9ecec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles and names"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Sections, shops, money"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Fields"
+      }
+    },
+    "shadows": [
+      {
+        "name": "note",
+        "value": "0 18px 40px -18px color-mix(in srgb, var(--deep) 60%, transparent), 0 2px 5px color-mix(in srgb, var(--deep) 18%, transparent)",
+        "purpose": "The note only"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Engraving on load (.9s), unfolding a gift (1.1s), custody line (.9s)"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "560px"
+      },
+      {
+        "name": "medium",
+        "value": "820px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on paper.",
+      "html": "<button class=\"ds-primary\">ادفع وأرسل</button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:#a8174f;color:#fff;border:1.5px solid #a8174f}.ds-primary:focus-visible{outline:3px solid #a8174f;outline-offset:3px}.ds-primary:hover,.ds-primary:active{background:#5a0a2b}"
+    },
+    {
+      "name": "Go Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "The one main action on an ink field.",
+      "html": "<button class=\"ds-go\">كمّل الهدية</button>",
+      "css": ".ds-go{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:#f5b82e;color:#2a1a00;border:0}.ds-go:focus-visible{outline:3px solid #a8174f;outline-offset:3px}.ds-go:hover,.ds-go:active{background:#ffcf5c}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Everything else.",
+      "html": "<button class=\"ds-quiet\">أعد الإرسال</button>",
+      "css": ".ds-quiet{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:transparent;color:#a8174f;border:1.5px solid #dba3b8}.ds-quiet:focus-visible{outline:3px solid #a8174f;outline-offset:3px}.ds-quiet:hover,.ds-quiet:active{background:#fbe9ef}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Label above, help or error below.",
+      "html": "<label class=\"ds-field\">الاسم<input></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:500 .95rem \"Readex Pro Variable\",sans-serif}.ds-field input{min-height:48px;padding:9px 13px;border:1.5px solid #9297ad;border-radius:10px;background:#fff}.ds-field input:hover{border-color:#a8174f}.ds-field input:focus-visible{outline:3px solid #a8174f;outline-offset:3px}"
+    },
+    {
+      "name": "Denomination",
+      "kind": "chip",
+      "description": "Chooses the amount and with it the ink.",
+      "html": "<span class=\"ds-denom\">100</span>",
+      "css": ".ds-denom{display:grid;place-items:center;width:110px;height:56px;border-radius:10px;background:#fff;color:#5a0a2b;border:2px solid #f5b82e;box-shadow:inset 0 0 0 2px #f5b82e;font:400 1.5rem \"Avalan Display\",serif}.ds-denom:hover{background:#fbe9ef}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Crisp Note",
+    "overview": "Before Eid, people queue at the bank for new notes because an old one is not a gift. Avalan is that crisp note, made out to one person. Its material is intaglio line work: rosettes and wave bands calculated from the recipient's name, so nobody else's note looks the same.\n\nThe person's name is always the largest thing on the note. Shops appear as words, never as a wall of logos. Colour comes from the amount, as it does on real money, and everything on the page takes its tint from it.\n\nThis language was chosen by the builder while the owner was away. It has not yet been confirmed by the owner.",
+    "keyCharacteristics": [
+      "One full field of ink, one note nearly as wide as the page",
+      "Line work that is computed, never imitated texture",
+      "Arabic leads; English is set with equal care",
+      "Saffron is reserved for the next step"
+    ],
+    "rules": [
+      {
+        "name": "Denomination Rule",
+        "body": "The amount chooses the ink. Set `data-ink`; never pick a tint by hand.",
+        "section": "colors"
+      },
+      {
+        "name": "Same Paper Rule",
+        "body": "The page is a paler sheet of the note's own paper: 42% paper mixed into white. No neutral grey or cream page.",
+        "section": "colors"
+      },
+      {
+        "name": "Wide Word Rule",
+        "body": "Aref Ruqaa opens gaps inside words, so Arabic display text has 0.2em extra between words, wherever it appears.",
+        "section": "typography"
+      },
+      {
+        "name": "Latin Figures Rule",
+        "body": "Figures are always 0 to 9, in both languages, so codes and amounts match what a till shows.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do put the recipient's name on every screen about their gift.",
+      "Do say what a private figure is without showing it.",
+      "Do honour reduced motion: every animation and transition is off."
+    ],
+    "donts": [
+      "Don't imitate real Saudi notes, emblems or portraits.",
+      "Don't build a grid of shop logos or a floating plastic card.",
+      "Don't run line work behind codes or body text.",
+      "Don't use saffron for anything but the next step or the current choice."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "bae25bfcd422ad76d0ca30e0c18474d904da99a4abffe01f01fc0be126b4aa79"
+  }
+}

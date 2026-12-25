@@ -1,7 +1,7 @@
 import { type CSSProperties, type FormEvent, useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { epochToRiyadh, MAX_GIFT, MIN_GIFT, parseAmount } from '../../shared/rules.ts';
-import { CAT, OCC, comingUp, day, draft, figure, hijri, sar, useCatalogue, useLang } from '../lib.tsx';
+import { CAT, OCC, comingUp, day, draft, figure, hijri, sar, script, useCatalogue, useLang } from '../lib.tsx';
 import { CustodyLine, Note, Rosette, inkFor } from '../note.tsx';
 import { Icon } from '../ui.tsx';
 
@@ -24,7 +24,7 @@ export function Home() {
         <h1>{l('هدية باسمهم، يصرفونها بكيفهم.', 'A gift in their name, spent their way.')}</h1>
         <form onSubmit={start}>
           <Note name={shown} amount={amount} foot={`${day(now, lang)}  ·  ${hijri(now, lang)}`} label={<label htmlFor="to">{l('هدية إلى', 'A gift for')}</label>}>
-            <input id="to" className="note-name" value={name} maxLength={60} dir="auto" autoComplete="off" placeholder={l('نورة', 'Noura')} onChange={(e) => setName(e.target.value)} />
+            <input id="to" className="note-name" lang={script(shown)} value={name} maxLength={60} dir="auto" autoComplete="off" placeholder={l('نورة', 'Noura')} onChange={(e) => setName(e.target.value)} />
           </Note>
           <div className="hero-foot">
             <fieldset className="denoms"><legend className="sr">{l('المبلغ بالريال', 'Amount in riyals')}</legend>

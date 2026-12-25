@@ -82,6 +82,15 @@ export const useLang = () => useContext(LangCtx);
 
 const whole = new Intl.NumberFormat('en'), cents = new Intl.NumberFormat('en', { minimumFractionDigits: 2 });
 /** Whole riyals stay whole; anything else shows both halala digits. */
+/** The language a person's own words are in, so they are set in the right type on either version of the page. */
+export const script = (s: string): Lang => (/[\u0600-\u06ff]/.test(s) ? 'ar' : 'en');
+/** Arabic counts one, two, a few, and many differently. */
+const count = (one: string, two: string, few: string, many: string, en1: string, en: string) => (n: number, l: L) => {
+  const r = n % 100;
+  return l(n === 1 ? one : n === 2 ? two : `${n} ${r >= 3 && r <= 10 ? few : r >= 11 ? many : one.split(' ')[0]}`, `${n} ${n === 1 ? en1 : en}`);
+};
+export const people = count('شخص واحد', 'شخصان', 'أشخاص', 'شخصاً', 'person', 'people');
+export const giftCount = count('هدية واحدة', 'هديتان', 'هدايا', 'هدية', 'gift', 'gifts');
 export const figure = (h: number) => (h % 100 ? cents : whole).format((h || 0) / 100);
 export const sar = (h: number, l: L) => { const m = h < 0 ? '\u2212' : '', f = figure(Math.abs(h)); return l(`\u2066${m}${f}\u2069 ر.س`, `${m}SAR ${f}`); };
 const TZ = 'Asia/Riyadh';

@@ -60,13 +60,13 @@ North star: **gifts claimed within 7 days**, as a share of gifts sent. Targets a
 
 ### In v1 (built)
 
-1. **Send.** Occasion, amount SAR 25 to 5,000, one shop or open choice, message, 1 to 20 recipients, now or scheduled in Riyadh time.
+1. **Send.** Occasion, amount SAR 25 to 5,000, one shop or open choice, message, 1 to 20 recipients, now or scheduled up to a year ahead in Riyadh time.
 2. **Pay.** mada, Apple Pay, STC Pay and card through a sandbox adapter. No sender fee. Guest checkout.
 3. **Deliver.** WhatsApp first, SMS on failure, alert to the sender if both fail, reminders on day 3 and 14.
 4. **Receive.** Private link, last-4-digits check, engraved note, choose 1 to 3 shops, code with QR, thank-you note back.
 5. **Track.** Status line, fix number, reschedule, resend, cancel with refund, automatic return at 90 days.
-6. **Qattah.** Shared page, contributions, organiser sends, full refund to everyone if cancelled.
-7. **Business.** Prepaid balance, CSV import with row-level errors, maker and approver, tax invoice with ZATCA QR payload, status report.
+6. **Qattah.** Shared page, contributions, organiser sends, full refund to everyone if cancelled. Open for up to 90 days; refunded 14 days after closing if nobody sends it. The group sees progress in tenths, not the total, because an exact total gives away each share.
+7. **Business.** Prepaid balance, CSV import with row-level errors, maker and approver, tax invoice with ZATCA QR payload, status report. An approver can correct a failed number, resend, or return a gift to the balance. A number that works cannot be changed, since that would redirect money two people approved. Failed deliveries are flagged on the company's page; there is no message to staff.
 8. **Merchant.** Check and redeem a code, partial spend, settlement view.
 9. **Operations.** Double-entry ledger with balance check, stuck gifts, settlement, audit log.
 
@@ -94,8 +94,8 @@ Full list with IDs, stories and phase mapping: [`.planning/REQUIREMENTS.md`](../
 
 ## 9. Non-functional requirements
 
-- **Money.** Integer halalas. Every movement is a balanced double entry inside the same transaction as the state change. Payment and redemption requests are idempotent.
-- **Security.** Codes encrypted at rest and looked up by keyed hash; private links carry 128 bits of randomness; OTP, last-4 and till attempts are limited; every privileged action is logged.
+- **Money.** Integer halalas. Every movement is a balanced double entry inside the same transaction as the state change. Payment and redemption requests are idempotent. One charge funds one thing; a charge that funds nothing is refunded within minutes. The books are proved against cash taken and refunded, not only against our own promises.
+- **Security.** Codes encrypted at rest and looked up by keyed hash; private links carry 128 bits of randomness; messages and links encrypted at rest; OTP, last-4 and till attempts are limited, and a link locks for good after 20 wrong guesses; names cannot carry links; staff actions that move money are logged.
 - **Privacy (PDPL).** Recipient phones are used only to deliver the gift. They appear masked everywhere except to the person who entered them.
 - **Language.** Arabic default and right to left; full English; both numeral styles accepted on input.
 - **Accessibility.** WCAG 2.1 AA.
@@ -134,7 +134,7 @@ Nothing here is legal advice. Each gate needs a named owner and written sign-off
 | Shops prefer larger rivals | Pay on redemption, fast settlement, a share of qattah and Eidiya volume |
 | Link looks like phishing | Message names the sender; the page never asks for card or bank details; verified WhatsApp sender |
 | Stolen payment cards used to buy gifts | 3-D Secure, sender phone check, velocity limits (**velocity limits not built**) |
-| Eid peak | Scheduled delivery spreads load; the queue is persistent and retried |
+| Eid peak | Scheduled delivery spreads load; the queue is persistent, retried with growing gaps, and one failure never holds up the rest. **Not load tested** |
 
 ## Sources
 

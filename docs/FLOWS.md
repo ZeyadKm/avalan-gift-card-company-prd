@@ -47,6 +47,22 @@ sequenceDiagram
   A-->>S: Status: claimed, with note
 ```
 
+## A payment that goes wrong
+
+Every charge has a row before the provider is asked, so nothing taken can be forgotten.
+
+```mermaid
+stateDiagram-v2
+  [*] --> started: row written, then provider asked
+  started --> declined: provider refuses, or never took it
+  started --> charged: provider approves
+  charged --> used: order or share recorded, same transaction
+  charged --> undone: recording failed, or nothing recorded after 2 minutes
+  undone --> [*]: refund queued and retried until paid
+  used --> [*]
+  declined --> [*]
+```
+
 ## Qattah
 
 ```mermaid
@@ -88,10 +104,13 @@ Every row is one balanced entry.
 | Qattah sent | qattah pots | gifts owed |
 | Gift claimed | gifts owed | cards owed |
 | Card spent | cards owed | payable to shop, commission income, VAT |
-| Gift returned | gifts owed | cash, or company balance |
+| Gift returned | gifts owed | refunds owed, or company balance |
+| Qattah cancelled | qattah pots | refunds owed |
+| Charge undone | cash | refunds owed |
+| Refund paid by the provider | refunds owed | cash |
 | Shop settled | payable to shop | cash |
 
-The operations page proves two things continuously: all entries sum to zero, and *gifts owed*, *cards owed* and *qattah pots* equal the live records they stand for.
+The operations page proves this continuously: all entries sum to zero, and nine balances (gifts, cards, pots, refunds, cash, companies, shops, income, VAT) equal records kept separately from the ledger.
 
 ## How this was built
 

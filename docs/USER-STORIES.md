@@ -13,13 +13,13 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 - "Their choice" is the default. Choosing a shop is optional, and the recipient can still swap.
 
 **US-03 Schedule it.** As Noura, I want it to arrive at 8am on Eid.
-- Date and time are Riyadh time wherever I am. Past times are refused. Nothing is sent before the time.
+- Date and time are Riyadh time wherever I am. Past times, and dates more than a year ahead, are refused. Nothing is sent before the time.
 
 **US-04 Send Eidiya to many.** As an uncle, I want to send up to 20 gifts in one payment, each with its own name and amount.
 - One order, one payment, one tracking page, one private link per person. Any bad row blocks payment and is named.
 
 **US-05 Pay without an account.** As Noura, I want to pay as a guest.
-- Submitting twice never charges twice. A declined payment sends nothing and can be retried.
+- Submitting twice never charges twice. If something fails after I pay, the money comes back by itself. A declined payment sends nothing and can be retried.
 
 ## After sending
 
@@ -42,7 +42,7 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 
 **US-11 Trust the link.** As Abu Fahad, I want to see who sent it before doing anything.
 - Sender's name shows first. The page asks only for the last 4 digits of my own number, and says it will never ask for bank details.
-- 5 wrong attempts lock the link for 15 minutes.
+- 5 wrong attempts lock the link for 15 minutes. 20 in its lifetime lock it for good, and the sender is told to send a new one.
 
 **US-12 Choose where to spend it.** As Abu Fahad, I want to choose one to three shops and split the amount.
 - The parts must add up exactly. Each shop's minimum is respected.
@@ -56,7 +56,7 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 **US-15 Start a qattah.** As Reem, I want a page to share with the group: who it is for, target, closing date.
 
 **US-16 Chip in.** As a colleague, I want to add any amount from SAR 10 with my name and a wish.
-- Other people see my name and wish, not my phone or amount.
+- Other people see my name and wish, not my phone or amount. The group sees progress in tenths, so no share can be worked out from the total.
 
 **US-17 Send or cancel.** As Reem, I want to send what was collected as one gift signed by everyone, or cancel and refund everyone in full.
 - Only the organiser's private link can do either.
@@ -71,6 +71,7 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 **US-20 Get a tax invoice.** As Maha, I want an invoice showing face value outside VAT, and the fee with 15% VAT.
 
 **US-21 Report.** As Khalid, I want to see delivered, claimed and returned. Returned gifts go back to our balance.
+- An approver can correct a number that failed, resend, or take a gift back. A working number cannot be changed.
 
 ## Shops and operations
 
@@ -80,5 +81,6 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 **US-23 Know what I am owed.** As a shop owner, I want redeemed, commission, VAT and payable.
 
 **US-24 Balance the books.** As operations, I want proof that the ledger balances and that what we owe matches live gifts and cards.
+- Cash is compared with what the payment provider took and refunded, and every company, shop, income and VAT balance with its own records.
 
 **US-25 Unstick gifts.** As operations, I want a list of failed deliveries, with phones masked.

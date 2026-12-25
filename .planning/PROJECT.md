@@ -46,12 +46,12 @@ Competitors: YouGotaGift (catalogue breadth, weak after-sale reviews), Resal (co
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Double-entry ledger from day one | Retro-fitting money correctness is the expensive path | — Pending |
-| No recipient account | OTP failure is a known complaint in the category | — Pending |
-| Recipient can split across shops | Removes the "wrong shop" problem | — Pending |
-| Unclaimed gifts return | Core promise | — Pending |
+| Double-entry ledger from day one | Retro-fitting money correctness is the expensive path | ✓ Good in tests |
+| No recipient account | OTP failure is a known complaint in the category | ✓ Good in tests |
+| Recipient can split across shops | Removes the "wrong shop" problem | ✓ Good in tests |
+| Unclaimed gifts return | Core promise | ✓ Good in tests |
 | SQLite with plain SQL | One file, one process; port to Postgres before scale | ⚠️ Revisit |
-| Same Hono app in browser (sql.js) for the demo | A shareable demo that runs the real code | — Pending |
+| Same Hono app in browser (sql.js) for the demo | A shareable demo that runs the real code | ✓ Good in tests |
 
 ---
-*Last updated: 2026-12-25 after initialization*
+*Last updated: 2026-12-25 after v1 verification*

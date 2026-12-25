@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { type GiftStatus, OCCASIONS, type Occasion, epochToRiyadh } from '../../shared/rules.ts';
-import { DEMO, OCC, api, fullDay, moment, sar, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
+import { DEMO, OCC, api, fullDay, giftCount, moment, people, sar, script, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
 import { Area, Field, PhoneField, Problem, Qr } from '../ui.tsx';
 import { STATUS } from './mine.tsx';
 import { Gate, SignOut } from './staff.tsx';
@@ -28,7 +28,7 @@ export function Biz() {
       {making && <NewBatch onClose={() => setMaking(false)} onDone={async () => { setMaking(false); await reload(); }} />}
       <h2>{l('القوائم', 'Lists')}</h2>
       {data.batches.length === 0 ? <p>{l('لا قوائم بعد.', 'No lists yet.')}</p> : <ul className="rows">{data.batches.map((b) => (
-        <li key={b.id}><Link href={`/business/${b.id}`}><b>{b.title}</b><span>{l(`${b.people} شخصاً، جهّزها ${b.maker.ar}`, `${b.people} ${b.people === 1 ? 'person' : 'people'}, prepared by ${b.maker.en}`)}</span><span data-status={b.progress.failed ? 'failed' : b.status}>{b.status === 'approved' ? b.progress.failed ? l(`تعذّر توصيل ${b.progress.failed}`, `${b.progress.failed} not delivered`) : l(`استُلم ${b.progress.claimed ?? 0} من ${b.people}`, `${b.progress.claimed ?? 0} of ${b.people} claimed`) : l(...BATCH[b.status])}</span><b className="money">{sar(b.total, l)}</b></Link></li>))}</ul>}
+        <li key={b.id}><Link href={`/business/${b.id}`}><b>{b.title}</b><span>{`${people(b.people, l)}${l(`، جهّزها ${b.maker.ar}`, `, prepared by ${b.maker.en}`)}`}</span><span data-status={b.progress.failed ? 'failed' : b.status}>{b.status === 'approved' ? b.progress.failed ? l(`تعذّر توصيل ${b.progress.failed}`, `${b.progress.failed} not delivered`) : l(`استُلم ${b.progress.claimed ?? 0} من ${b.people}`, `${b.progress.claimed ?? 0} of ${b.people} claimed`) : l(...BATCH[b.status])}</span><b className="money">{sar(b.total, l)}</b></Link></li>))}</ul>}
     </section>
   );
 }
@@ -54,7 +54,7 @@ function NewBatch({ onClose, onDone }: { onClose: () => void; onDone: () => Prom
       <Area label={l('الأسماء: الاسم، الجوال، المبلغ', 'People: name, mobile, amount')} rows={6} max={400_000} value={csv} onChange={setCsv} placeholder={'سارة,0501234567,250\nماجد,0507654321,300'} />
       <p className="row"><label className="btn btn-quiet file">{l('اختر ملف CSV', 'Choose a CSV file')}<input type="file" accept=".csv,.txt,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); e.target.value = ''; }} /></label><button type="button" className="link" onClick={() => setCsv('الاسم,الجوال,المبلغ\nسارة المطيري,0501234567,250\nماجد الغامدي,05012,300\nهيا السبيعي,0507654321,10')}>{l('جرّب بقائمة فيها أخطاء', 'Try a list with mistakes')}</button></p>
       {check && (check.errors.length ? <div className="problem" role="alert"><b>{l(`صحّح ${check.errors.length} قبل الإرسال`, `Fix ${check.errors.length} before sending`)}</b><ul>{check.errors.slice(0, 12).map((e, i) => <li key={i}>{l(`الصف ${e.line}: `, `Row ${e.line}: `)}{why[e.field]} {e.value && <>(<bdi>{e.value}</bdi>)</>}</li>)}</ul></div>
-        : <table><tbody><tr><th scope="row">{l(`${check.count} هدية`, `${check.count} gifts`)}</th><td>{sar(check.face, l)}</td></tr><tr><th scope="row">{l('رسوم الخدمة 2٪', 'Service fee, 2%')}</th><td>{sar(check.fee, l)}</td></tr><tr><th scope="row">{l('ضريبة الرسوم 15٪', 'VAT on the fee, 15%')}</th><td>{sar(check.vat, l)}</td></tr><tr className="sum"><th scope="row">{l('الإجمالي', 'Total')}</th><td>{sar(check.total, l)}</td></tr></tbody></table>)}
+        : <table><tbody><tr><th scope="row">{giftCount(check.count, l)}</th><td>{sar(check.face, l)}</td></tr><tr><th scope="row">{l('رسوم الخدمة 2٪', 'Service fee, 2%')}</th><td>{sar(check.fee, l)}</td></tr><tr><th scope="row">{l('ضريبة الرسوم 15٪', 'VAT on the fee, 15%')}</th><td>{sar(check.vat, l)}</td></tr><tr className="sum"><th scope="row">{l('الإجمالي', 'Total')}</th><td>{sar(check.total, l)}</td></tr></tbody></table>)}
       <Area label={l('الرسالة', 'Message')} max={400} rows={2} value={message} onChange={setMessage} placeholder={l(OCC[occasion].wordsAr, OCC[occasion].wordsEn)} />
       <Field label={l('موعد الإرسال (اختياري)', 'Send at (optional)')} hint={l('فارغ يعني فور الاعتماد.', 'Leave empty to send on approval.')} type="datetime-local" dir="ltr" min={epochToRiyadh(now)} value={later} onChange={(e) => setLater(e.target.value)} />
       <Problem>{problem}</Problem>
@@ -91,8 +91,8 @@ export function BizBatch({ id }: { id: string }) {
   return (
     <section className="page" data-ink="violet">
       <p><Link href="/business">{l('كل القوائم', 'All lists')}</Link></p>
-      <h1 dir="auto">{b.title}</h1>
-      <p className="lede">{l(...BATCH[b.status])}. {l(`${b.people.length} شخصاً، ${fullDay(b.sendAt, lang)}.`, `${b.people.length} ${b.people.length === 1 ? 'person' : 'people'}, ${fullDay(b.sendAt, lang)}.`)}</p>
+      <h1 dir="auto" lang={script(b.title)}>{b.title}</h1>
+      <p className="lede">{l(...BATCH[b.status])}. {`${people(b.people.length, l)}${l('،', ',')} ${fullDay(b.sendAt, lang)}.`}</p>
       {b.status === 'pending' && <div className="panel"><table><tbody><tr><th scope="row">{l('قيمة الهدايا', 'Gift value')}</th><td>{sar(b.face, l)}</td></tr><tr><th scope="row">{l('الرسوم والضريبة', 'Fee and VAT')}</th><td>{sar(b.fee + b.vat, l)}</td></tr><tr className="sum"><th scope="row">{l('يُخصم من الرصيد', 'Taken from the balance')}</th><td>{sar(b.face + b.fee + b.vat, l)}</td></tr></tbody></table>
         <Problem>{problem}</Problem>
         {approver && !b.mine ? <div className="actions"><button type="button" className="btn" disabled={busy} onClick={() => decide(true)}>{l('اعتمد وأرسل', 'Approve and send')}</button><button type="button" className="btn btn-quiet" disabled={busy} onClick={() => decide(false)}>{l('ارفض', 'Reject')}</button></div>

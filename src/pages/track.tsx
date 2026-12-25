@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { type GiftStatus, type Occasion, epochToRiyadh, localPhone } from '../../shared/rules.ts';
-import { OCC, api, day, explain, manageHeader, moment, sar, stamp, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
+import { OCC, api, day, explain, giftCount, manageHeader, moment, sar, script, stamp, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
 import { CustodyLine, Note, inkFor } from '../note.tsx';
 import { Field, Loading, PhoneField, Problem } from '../ui.tsx';
 
@@ -16,7 +16,7 @@ export function Track({ token }: { token: string }) {
   const done = data.gifts.filter((g) => g.status === 'claimed').length;
   return (
     <section className="page track" data-ink={inkFor(data.gifts[0]!.amount)}>
-      <h1>{data.gifts.length === 1 ? l(`هديتك إلى ${data.gifts[0]!.name}`, `Your gift to ${data.gifts[0]!.name}`) : l(`${data.gifts.length} هدايا في الطريق`, `${data.gifts.length} gifts on their way`)}</h1>
+      <h1>{data.gifts.length === 1 ? l(`هديتك إلى ${data.gifts[0]!.name}`, `Your gift to ${data.gifts[0]!.name}`) : `${giftCount(data.gifts.length, l)} ${l('في الطريق', 'on their way')}`}</h1>
       <p className="lede">{l(`دفعت ${sar(data.total, l)}.`, `You paid ${sar(data.total, l)}.`)} {data.gifts.length > 1 && l(`استُلم ${done} من ${data.gifts.length}. `, `${done} of ${data.gifts.length} claimed. `)}{data.canManage ? l('الصفحة تتحدث من نفسها.', 'This page updates itself.') : <>{l('هذا الرابط للمشاهدة فقط.', 'This link is view only.')} <Link href="/mine">{l('سجّل الدخول للتعديل', 'Sign in to make changes')}</Link></>}</p>
       {data.gifts.map((g) => <Gift key={g.id} g={g} token={token} canManage={data.canManage} reload={reload} />)}
     </section>
@@ -48,7 +48,7 @@ function Gift({ g, token, canManage, reload }: { g: G; token: string; canManage:
     <article className="gift" data-ink={inkFor(g.amount)} data-status={g.status}>
       <Note name={g.name} amount={g.amount} foot={l(OCC[g.occasion].ar, OCC[g.occasion].en)} />
       <div>
-      <header><h2>{g.name}</h2><b className="money">{sar(g.amount, l)}</b><span>{l(OCC[g.occasion].ar, OCC[g.occasion].en)}{g.phone && <>{l('،', ',')} <bdi dir="ltr">{localPhone(g.phone)}</bdi></>}</span></header>
+      <header><h2 lang={script(g.name)}>{g.name}</h2><b className="money">{sar(g.amount, l)}</b><span>{l(OCC[g.occasion].ar, OCC[g.occasion].en)}{g.phone && <>{l('،', ',')} <bdi dir="ltr">{localPhone(g.phone)}</bdi></>}</span></header>
       {g.status !== 'returned' && <CustodyLine at={reached[g.status]} stopped={g.status === 'failed'} stops={[{ label: l('انطلقت', 'Sent'), when: last('sent') }, { label: l('وصلت', 'Delivered'), when: last('delivered') }, { label: l('فُتحت', 'Opened'), when: last('opened') }, { label: l('اختاروا', 'Chosen'), when: last('claimed') }]} />}
       <p className="status" role="status">{line[g.status]} {live && g.status !== 'scheduled' && l(`إن لم تُستلم عادت إليك في ${day(g.returnsAt, lang)}.`, `If unclaimed, it returns to you on ${day(g.returnsAt, lang)}.`)}</p>
       {g.thanks && <blockquote dir="auto">{g.thanks}<cite>{g.name}</cite></blockquote>}

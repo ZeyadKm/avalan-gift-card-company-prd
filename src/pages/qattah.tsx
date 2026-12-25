@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { MAX_GIFT, MIN_GIFT, MIN_SHARE, OCCASIONS, type Occasion, type PayMethod, epochToRiyadh, isPlainName, normalisePhone, parseAmount } from '../../shared/rules.ts';
-import { DEMO, OCC, api, explain, figure, fullDay, keep, manageHeader, sar, useAction, useCatalogue, useLang, useLoad, useOnce } from '../lib.tsx';
+import { DEMO, OCC, api, explain, figure, fullDay, keep, manageHeader, sar, script, useAction, useCatalogue, useLang, useLoad, useOnce } from '../lib.tsx';
 import { Note, Rosette, inkFor } from '../note.tsx';
 import { Area, Field, Loading, PayChoice, PhoneField, Problem, copy } from '../ui.tsx';
 
@@ -68,7 +68,7 @@ export function PotPage({ token }: { token: string }) {
       <div className="pot-top">
       <Note name={p.forName} amount={p.collected} label={l('منا كلنا إلى', 'From all of us to')} foot={p.title} />
       <div className="pot-head">
-        <h1 dir="auto">{p.title}</h1>
+        <h1 dir="auto" lang={script(p.title)}>{p.title}</h1>
         <p>{p.collected !== null ? l(`جمعنا ${sar(p.collected, l)} من ${figure(p.target)}`, `${sar(p.collected, l)} collected of ${figure(p.target)}`) : p.progress >= 100 ? l(`اكتمل المبلغ المأمول، ${sar(p.target, l)}.`, `The target of ${sar(p.target, l)} is reached.`) : p.progress < 10 ? l(`المبلغ المأمول ${sar(p.target, l)}.`, `The target is ${sar(p.target, l)}.`) : l(`جمعنا أكثر من ${p.progress}٪ من ${sar(p.target, l)}.`, `More than ${p.progress}% of ${sar(p.target, l)} collected.`)}</p>
         <meter min={0} max={100} value={p.progress} aria-label={l('المجموع', 'Collected')} />
         <p>{ended || l(`يجمعها ${p.organiser}. تُغلق ${fullDay(p.closesAt, lang)}.`, `Organised by ${p.organiser}. Closes ${fullDay(p.closesAt, lang)}.`)}</p>
