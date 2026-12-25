@@ -124,16 +124,29 @@ describe('after sending', () => {
     await w.call(`/g/${b.link}/claim`, { parts: [{ merchantId: 'rakwa', amount: 300_00 }] }, b.vk);
     expect((await w.call(`/orders/${b.o.token}/gifts/${b.id}/cancel`, {}, b.mk)).data.error).toBe('already_claimed');
   });
-  it('US-09 reminds on day 3 and 14, returns on day 90, once', async () => {
-    const { data: o } = await w.call('/orders', w.order());
-    await w.days(89);
+  it('US-09 reminds on day 3 and 14, shows its date everywhere, and expires on it, once', async () => {
+    const { data: o } = await w.call('/orders', w.order()), mk = { 'x-manage-key': o.manageKey };
+    const link = w.inbox('6543')[0]!;
+    expect(link.body).toContain('25/12/2028');
+    await w.days(700);
     let g = (await w.call(`/orders/${o.token}`)).data.gifts[0];
     expect(g.events.filter((e: any) => e.type === 'reminded')).toHaveLength(2);
     expect(g.status).toBe('delivered');
-    await w.days(5);
+    expect(new Date(g.expiresAt).toISOString().slice(0, 10)).toBe('2028-12-25');
+    await w.days(40);
     g = (await w.call(`/orders/${o.token}`)).data.gifts[0];
-    expect(g.status).toBe('returned');
-    expect(w.refunds.map((r) => r.amount)).toEqual([300_00]);
+    expect(g.status).toBe('expired');
+    expect(w.refunds).toHaveLength(0);
+    expect((await w.call(link.link)).data).toMatchObject({ expired: true, gift: null });
+    expect((await w.call(`${link.link}/open`, { last4: '6543' })).data.error).toBe('gift_expired');
+    expect((await w.call(`/orders/${o.token}/gifts/${g.id}/cancel`, {}, mk)).data.error).toBe('gift_expired');
+  });
+  it('US-09 opening late does not buy more time', async () => {
+    const a = await w.landed();
+    await w.days(720);
+    await w.call(`/g/${a.link}/claim`, { parts: [{ merchantId: 'rakwa', amount: 300_00 }] }, a.vk);
+    const card = (await w.call(`/g/${a.link}`, undefined, a.vk)).data.gift.cards[0];
+    expect(new Date(card.expiresAt).toISOString().slice(0, 10)).toBe('2028-12-25');
   });
   it('US-10 signs in by phone, with limited attempts, and can manage from there', async () => {
     const { o, id } = await w.landed();

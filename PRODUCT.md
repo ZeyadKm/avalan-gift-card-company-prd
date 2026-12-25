@@ -27,7 +27,7 @@ Send money as a gift that always lands, from any amount, to any phone in the Kin
 
 ## Positioning
 
-The sender can see the gift land and fix it if it does not; the recipient decides where it is spent, across several shops if they like; and a gift nobody claims goes back to the person who paid.
+The sender can see the gift land and fix it if it does not; the recipient decides where it is spent, across several shops if they like; and nobody pays a fee.
 
 ## Operating Context
 
@@ -37,7 +37,7 @@ WhatsApp is where gifts are arranged and received. Arabic first, right to left, 
 
 - Gifts for one brand or open choice; several recipients in one order; scheduled delivery; qattah; business batches with maker and approver; till redemption with partial spend.
 - Payments, WhatsApp and SMS are sandbox adapters. No live provider is connected.
-- **Undecided:** issuing structure and SAMA position, launch merchants, commission rates, Arabic spelling of the name (أفالان is used), domain, legal entity.
+- **Undecided:** issuing structure and SAMA position, launch merchants, Arabic spelling of the name (أفالان is used), domain, legal entity.
 
 ## Brand Commitments
 
@@ -51,7 +51,7 @@ None. There are no partners, customers, testimonials or volumes. Every shop in t
 
 1. The gift is not finished until it is opened. Show where it is.
 2. The recipient owes us nothing: no account, no app, no form before the gift.
-3. Never earn from a gift that was forgotten.
+3. Income comes only from what expires unspent, so the date is always in plain sight.
 4. Say the price once. What you pay is what they get.
 5. Arabic is the original, not the translation.
 

@@ -32,27 +32,26 @@ describe('business', () => {
     const id = (await w.call('/biz/batches', batch(Array.from({ length: 6 }, (_, i) => `م${i},05011100${10 + i},5000`).join('\n')), khalid)).data.id;
     expect((await w.call(`/biz/batches/${id}/decide`, { approve: true }, maha)).data.error).toBe('low_balance');
     expect((await w.call('/biz', undefined, maha)).data.balance).toBe(25_000_00);
-    expect((await w.call(`/biz/batches/${id}`, undefined, maha)).data).toMatchObject({ status: 'pending', invoice: null });
+    expect((await w.call(`/biz/batches/${id}`, undefined, maha)).data).toMatchObject({ status: 'pending', receipt: null });
   });
-  it('US-20 the invoice taxes only the fee and carries a readable ZATCA payload', async () => {
+  it('US-20 a company pays the value of the gifts and nothing else', async () => {
     const khalid = await w.login('khalid@sadeem.example'), maha = await w.login('maha@sadeem.example');
     const id = (await w.call('/biz/batches', batch('علي,0501110001,1000\nهدى,0501110002,500'), khalid)).data.id;
     await w.call(`/biz/batches/${id}/decide`, { approve: true }, maha);
-    const b = (await w.call(`/biz/batches/${id}`, undefined, maha)).data;
-    expect([b.face, b.fee, b.vat]).toEqual([1500_00, 30_00, 4_50]);
-    expect((await w.call('/biz', undefined, maha)).data.balance).toBe(25_000_00 - 1534_50);
-    const raw = Buffer.from(b.invoice.qr, 'base64'), tags: string[] = [];
-    for (let i = 0; i < raw.length; i += 2 + raw[i + 1]!) tags.push(raw.subarray(i + 2, i + 2 + raw[i + 1]!).toString('utf8'));
-    expect(tags).toEqual(['أفالان', '300000000000003', '2026-12-25T18:00:00Z', '34.50', '4.50']);
+    expect((await w.call(`/biz/batches/${id}`, undefined, maha)).data).toMatchObject({ face: 1500_00, receipt: { no: 'AVL-00001' } });
+    expect((await w.call('/biz', undefined, maha)).data.balance).toBe(25_000_00 - 1500_00);
   });
-  it('US-21 unclaimed staff gifts return to the company balance', async () => {
+  it('US-21 unclaimed staff gifts expire; ones taken back in time return to the balance', async () => {
     const khalid = await w.login('khalid@sadeem.example'), maha = await w.login('maha@sadeem.example');
-    const id = (await w.call('/biz/batches', batch('علي,0501110005,1000'), khalid)).data.id;
+    const id = (await w.call('/biz/batches', batch('علي,0501110005,1000\nهدى,0501110006,500'), khalid)).data.id;
     await w.call(`/biz/batches/${id}/decide`, { approve: true }, maha);
-    await w.days(91);
-    const again = await w.login('maha@sadeem.example');
-    expect((await w.call('/biz', undefined, again)).data.balance).toBe(25_000_00 - 23_00);
-    expect(w.refunds).toHaveLength(0);
+    const people = (await w.call(`/biz/batches/${id}`, undefined, maha)).data.people;
+    await w.call(`/biz/batches/${id}/gifts/${people[1].id}`, { action: 'cancel' }, maha);
+    await w.days(732);
+    const again = await w.login('maha@sadeem.example'), ops = await w.login('ops@avalan.example');
+    expect((await w.call('/biz', undefined, again)).data.balance).toBe(25_000_00 - 1000_00);
+    expect((await w.call(`/biz/batches/${id}/gifts/${people[0].id}`, { action: 'cancel' }, again)).data.error).toBe('gift_expired');
+    expect((await w.call('/ops', undefined, ops)).data.income).toEqual({ gifts: 1000_00, cards: 0 });
   });
 });
 
@@ -85,14 +84,25 @@ describe('shops and operations', () => {
     const later = await w.login('sami@rakwa.example');
     expect((await w.call('/till/check', { code: own.code }, later)).data.error).toBe('card_expired');
   });
-  it('US-23 US-24 payable is what is left after commission and its VAT, and settles to zero', async () => {
+  it('US-23 US-24 a shop is paid everything spent with it, and settles to zero', async () => {
     const h = await w.login('sami@rakwa.example'), ops = await w.login('ops@avalan.example'), k = await card();
     await w.call('/till/redeem', { code: k.code, amount: 200_00, idem: 'till-key-00000009' }, h);
-    expect((await w.call('/till', undefined, h)).data).toMatchObject({ spent: 200_00, commission: 20_00, vat: 3_00, payable: 177_00, settled: 0 });
+    expect((await w.call('/till', undefined, h)).data).toMatchObject({ spent: 200_00, payable: 200_00, settled: 0 });
     const pay = () => w.call('/ops/settle', { merchantId: 'rakwa' }, ops);
     expect((await pay()).status).toBe(200);
     expect((await pay()).status).toBe(409);
-    expect((await w.call('/till', undefined, h)).data).toMatchObject({ payable: 0, settled: 177_00 });
+    expect((await w.call('/till', undefined, h)).data).toMatchObject({ payable: 0, settled: 200_00 });
+  });
+  it('US-26 only what is unspent at expiry becomes income, once, and the shop keeps what it earned', async () => {
+    const h = await w.login('sami@rakwa.example'), k = await card();
+    await w.call('/till/redeem', { code: k.code, amount: 260_00, idem: 'till-key-00000026' }, h);
+    const income = async () => (await w.call('/ops', undefined, await w.login('ops@avalan.example'))).data.income;
+    await w.days(700);
+    expect(await income()).toEqual({ gifts: 0, cards: 0 });
+    await w.days(40);
+    expect(await income()).toEqual({ gifts: 0, cards: 40_00 });
+    expect(await k.card()).toMatchObject({ balance: 0, expired: true });
+    expect((await w.call('/till', undefined, await w.login('sami@rakwa.example'))).data.payable).toBe(260_00);
   });
   it('US-25 lists stuck gifts with masked numbers, to operations only', async () => {
     await w.call('/orders', w.order({ gifts: [{ name: 'فهد', phone: '0559870000', amount: 100_00 }] }));

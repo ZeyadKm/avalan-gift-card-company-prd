@@ -1,11 +1,10 @@
-import { BUSINESS_FEE_BPS, MAX_GIFT, MIN_GIFT, type Occasion, VAT_BPS, bps, isPlainName, normalisePhone, parseAmount, parseCsv } from '../shared/rules.ts';
+import { MAX_GIFT, MIN_GIFT, type Occasion, isPlainName, normalisePhone, parseAmount, parseCsv, validUntil } from '../shared/rules.ts';
 import type { Session, Staff } from './auth.ts';
 import { AppError, type Ctx, audit, newId, now } from './ctx.ts';
 import { cancel, changeNumber, checkTime, createOrder, resend } from './gifts.ts';
 import { owed, post } from './ledger.ts';
 
 const MAX_ROWS = 2000;
-export const SELLER = { name: 'Avalan', nameAr: 'أفالان', vatNo: '300000000000003' }; // Sample number; replace on registration.
 
 /** US-18. Checks every row and names what is wrong with each. */
 export function checkCsv(csv: string) {
@@ -22,11 +21,11 @@ export function checkCsv(csv: string) {
     if (amount === null || amount < MIN_GIFT || amount > MAX_GIFT) errors.push({ line: r.line, field: 'amount', value: r.amount });
     if (name && phone && amount !== null) rows.push({ name, phone, amount });
   }
-  const face = rows.reduce((s, r) => s + r.amount, 0), fee = bps(face, BUSINESS_FEE_BPS), vat = bps(fee, VAT_BPS);
-  return { count: parsed.length, tooMany: parsed.length > MAX_ROWS, errors, rows, face, fee, vat, total: face + fee + vat };
+  const face = rows.reduce((s, r) => s + r.amount, 0);
+  return { count: parsed.length, tooMany: parsed.length > MAX_ROWS, errors, rows, face };
 }
 
-interface Batch { id: string; org_id: string; title: string; occasion: Occasion; message: string; send_at: number; face: number; fee: number; vat: number; created_by: string; status: 'pending' | 'approved' | 'rejected'; decided_by: string | null; decided_at: number | null; invoice_no: number | null; created_at: number }
+interface Batch { id: string; org_id: string; title: string; occasion: Occasion; message: string; send_at: number; face: number; created_by: string; status: 'pending' | 'approved' | 'rejected'; decided_by: string | null; decided_at: number | null; receipt_no: number | null; created_at: number }
 
 export function submitBatch(c: Ctx, s: Staff, r: { title: string; occasion: Occasion; message: string; sendAt: number; csv: string }) {
   const k = checkCsv(r.csv);
@@ -36,7 +35,7 @@ export function submitBatch(c: Ctx, s: Staff, r: { title: string; occasion: Occa
   checkTime(c, r.sendAt);
   const id = newId('bat');
   c.db.tx(() => {
-    c.db.insert('batches', { id, org_id: s.org_id, title: r.title, occasion: r.occasion, message: r.message, send_at: r.sendAt, face: k.face, fee: k.fee, vat: k.vat, created_by: s.id, created_at: now(c) });
+    c.db.insert('batches', { id, org_id: s.org_id, title: r.title, occasion: r.occasion, message: r.message, send_at: r.sendAt, face: k.face, created_by: s.id, created_at: now(c) });
     for (const row of k.rows) c.db.insert('batch_rows', { batch_id: id, ...row });
     audit(c, s.id, 'batch.submit', id);
   });
@@ -55,10 +54,10 @@ export function decideBatch(c: Ctx, s: Staff, id: string, approve: boolean) {
     const b = mine(c, s, id);
     if (b.status !== 'pending') throw new AppError('already_decided', 409);
     if (approve && b.created_by === s.id) throw new AppError('needs_second_person', 403);
-    const total = b.face + b.fee + b.vat, account = `org:${b.org_id}` as const;
-    if (approve && owed(c, account) < total) throw new AppError('low_balance', 422, { short: total - owed(c, account) });
-    const invoice = approve ? c.db.get<{ n: number }>('SELECT COALESCE(MAX(invoice_no),0)+1 n FROM batches')!.n : null;
-    c.db.run('UPDATE batches SET status=?, decided_by=?, decided_at=?, invoice_no=? WHERE id=?', approve ? 'approved' : 'rejected', s.id, now(c), invoice, id);
+    const account = `org:${b.org_id}` as const;
+    if (approve && owed(c, account) < b.face) throw new AppError('low_balance', 422, { short: b.face - owed(c, account) });
+    const receipt = approve ? c.db.get<{ n: number }>('SELECT COALESCE(MAX(receipt_no),0)+1 n FROM batches')!.n : null;
+    c.db.run('UPDATE batches SET status=?, decided_by=?, decided_at=?, receipt_no=? WHERE id=?', approve ? 'approved' : 'rejected', s.id, now(c), receipt, id);
     audit(c, s.id, approve ? 'batch.approve' : 'batch.reject', id);
     if (!approve) return;
     const org = c.db.get<{ name_ar: string }>('SELECT name_ar FROM orgs WHERE id=?', b.org_id)!;
@@ -67,7 +66,7 @@ export function decideBatch(c: Ctx, s: Staff, id: string, approve: boolean) {
       kind: 'business', idem: `batch_${id}`, payerName: org.name_ar, orgId: b.org_id, batchId: id,
       gifts: rows.map((r) => ({ name: r.name, phone: r.phone, amount: r.amount, occasion: b.occasion, message: b.message, lang: 'ar' as const, sendAt: b.send_at })),
     });
-    post(c, 'batch approved', id, [[account, total], ['gifts_owed', -b.face], ['fees', -b.fee], ['vat', -b.vat]]);
+    post(c, 'batch approved', id, [[account, b.face], ['gifts_owed', -b.face]]);
   });
 }
 
@@ -104,34 +103,20 @@ export function overview(c: Ctx, s: Staff) {
   return {
     org: { ar: org.name_ar, en: org.name_en }, balance: owed(c, `org:${s.org_id!}`),
     batches: batches.map((b) => ({
-      id: b.id, title: b.title, status: b.status, people: b.people, total: b.face + b.fee + b.vat, sendAt: b.send_at, maker: { ar: b.maker_ar, en: b.maker_en }, mine: b.created_by === s.id,
+      id: b.id, title: b.title, status: b.status, people: b.people, total: b.face, sendAt: b.send_at, maker: { ar: b.maker_ar, en: b.maker_en }, mine: b.created_by === s.id,
       progress: Object.fromEntries(c.db.all<{ status: string; n: number }>('SELECT g.status, COUNT(*) n FROM gifts g JOIN orders o ON o.id=g.order_id WHERE o.batch_id=? GROUP BY g.status', b.id).map((x) => [x.status, x.n])),
     })),
   };
 }
 
-const b64 = (bytes: number[]) => btoa(String.fromCharCode(...bytes));
-/** ZATCA QR payload: tag, length, value for seller, VAT number, time, total and VAT. */
-export function zatcaQr(f: { seller: string; vatNo: string; at: number; total: number; vat: number }) {
-  const out: number[] = [];
-  [f.seller, f.vatNo, new Date(f.at).toISOString().replace(/\.\d+/, ''), (f.total / 100).toFixed(2), (f.vat / 100).toFixed(2)].forEach((v, i) => {
-    const b = new TextEncoder().encode(v);
-    out.push(i + 1, b.length, ...b);
-  });
-  return b64(out);
-}
-
 export function batchDetail(c: Ctx, s: Staff, id: string) {
   const b = mine(c, s, id);
-  const org = c.db.get<{ name_ar: string; name_en: string; vat_no: string }>('SELECT * FROM orgs WHERE id=?', b.org_id)!;
+  const org = c.db.get<{ name_ar: string; name_en: string }>('SELECT * FROM orgs WHERE id=?', b.org_id)!;
   const gifts = c.db.all<{ id: string; name: string; phone: string; amount: number; status: string }>('SELECT g.id, g.name, g.phone, g.amount, g.status FROM gifts g JOIN orders o ON o.id=g.order_id WHERE o.batch_id=? ORDER BY g.rowid', id);
   const people = gifts.length ? gifts : c.db.all<{ name: string; phone: string; amount: number }>('SELECT name, phone, amount FROM batch_rows WHERE batch_id=?', id).map((r) => ({ ...r, id: null, status: null }));
   return {
-    id, title: b.title, occasion: b.occasion, message: b.message, status: b.status, sendAt: b.send_at, face: b.face, fee: b.fee, vat: b.vat, mine: b.created_by === s.id,
+    id, title: b.title, occasion: b.occasion, message: b.message, status: b.status, sendAt: b.send_at, face: b.face, expiresAt: validUntil(b.send_at), mine: b.created_by === s.id,
     people: people.map((p) => ({ id: p.id, name: p.name, last4: p.phone.slice(-4), amount: p.amount, status: p.status })),
-    invoice: b.invoice_no === null ? null : {
-      no: `AVL-${String(b.invoice_no).padStart(5, '0')}`, at: b.decided_at!, seller: SELLER, buyer: { ar: org.name_ar, en: org.name_en, vatNo: org.vat_no },
-      qr: zatcaQr({ seller: SELLER.nameAr, vatNo: SELLER.vatNo, at: b.decided_at!, total: b.fee + b.vat, vat: b.vat }),
-    },
+    receipt: b.receipt_no === null ? null : { no: `AVL-${String(b.receipt_no).padStart(5, '0')}`, at: b.decided_at!, buyer: { ar: org.name_ar, en: org.name_en } },
   };
 }

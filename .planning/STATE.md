@@ -15,7 +15,7 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-12-25)
 
-**Core value:** A paid gift is either claimed or returned. Never lost.
+**Core value:** A paid gift reaches the person it was made out to, and everyone can see how long it lasts.
 **Current focus:** Owner's decisions before any real money: docs/PRD.md sections 10 and 11
 
 ## Current Position
@@ -39,6 +39,8 @@ None in v1. v2 candidates are in REQUIREMENTS.md.
 
 ### Blockers/Concerns
 
+- SAMA 2.15.6 requires an expired balance to be honoured on request. Income is only from balances nobody asks for; the request path is not built (EXP-01).
+- No income for the first 24 months.
 - Issuing structure needs SAMA counsel before launch. It is the only risk that ends the company.
 - Payment, WhatsApp and SMS providers are sandboxes. `AVALAN_MODE=live` refuses to start.
 

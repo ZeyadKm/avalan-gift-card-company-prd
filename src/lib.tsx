@@ -97,6 +97,7 @@ const TZ = 'Asia/Riyadh';
 const fmt = (lang: Lang, o: Intl.DateTimeFormatOptions, hijri = false) => new Intl.DateTimeFormat(`${lang === 'ar' ? 'ar-SA' : 'en-GB'}-u-ca-${hijri ? 'islamic-umalqura' : 'gregory'}-nu-latn`, { timeZone: TZ, ...o });
 export const day = (ms: number, lang: Lang) => fmt(lang, { day: 'numeric', month: 'long' }).format(ms);
 export const fullDay = (ms: number, lang: Lang) => fmt(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ms);
+export const longDay = (ms: number, lang: Lang) => fmt(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(ms);
 export const hijri = (ms: number, lang: Lang) => fmt(lang, { day: 'numeric', month: 'long', year: 'numeric' }, true).format(ms);
 /** Date over time, for narrow columns. */
 export const stamp = (ms: number, lang: Lang) => `${fmt(lang, { day: 'numeric', month: 'short' }).format(ms)}\n${fmt(lang, { hour: 'numeric', minute: '2-digit' }).format(ms)}`;
@@ -166,6 +167,7 @@ export function explain(e: unknown, l: L): string {
     too_many_attempts: ['محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.', 'Too many attempts. Wait a while and try again.'],
     already_claimed: ['اختار المستلم متجره، فلم يعد التعديل ممكناً.', 'The recipient has already chosen a shop, so this can no longer change.'],
     already_returned: ['أُلغيت هذه الهدية وعاد المبلغ لصاحبه.', 'This gift was cancelled and the money went back.'],
+    gift_expired: ['انتهت صلاحية هذه الهدية.', 'This gift has expired.'],
     already_sent: ['أُرسلت الهدية قبل قليل.', 'The gift has already been sent.'],
     not_yours: ['هذا الرابط للمشاهدة فقط. سجّل الدخول بالجوال الذي دفعت به.', 'This link is view only. Sign in with the phone you paid with.'],
     split_must_match: ['مجموع المبالغ لا يساوي قيمة الهدية.', 'The parts do not add up to the gift.'],

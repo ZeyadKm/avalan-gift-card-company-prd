@@ -19,9 +19,9 @@ status: complete
 
 # Phase 3: Land Summary
 
-**Gifts are delivered, repaired by the sender, claimed, or returned by themselves.**
+**Gifts are delivered, repaired by the sender, claimed, returned or expired.**
 
 ## Accomplishments
 - A recipient with no account can reach a usable code
 - A sender can recover from a wrong number unaided
-- A gift left alone for 90 days is refunded
+- A gift left alone expires on the date everyone was shown

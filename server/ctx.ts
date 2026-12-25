@@ -49,5 +49,4 @@ export const clearLimit = (c: Ctx, key: string) => c.db.run('DELETE FROM limits 
 export const audit = (c: Ctx, actor: string, action: string, ref: string) =>
   c.db.insert('audit', { actor, action, ref, at: now(c) });
 
-export const inMonths = (ms: number, months: number) => { const d = new Date(ms); d.setUTCMonth(d.getUTCMonth() + months); return d.getTime(); };
 export { DAY };

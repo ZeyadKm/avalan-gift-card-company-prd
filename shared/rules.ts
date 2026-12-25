@@ -4,15 +4,14 @@ export const MAX_GIFT = 5_000_00; // Launch gate: SAMA's simple-KYC limit may fo
 export const MIN_SHARE = 10_00;
 export const MAX_RECIPIENTS = 20;
 export const MAX_SHOPS_PER_GIFT = 3;
-export const RETURN_AFTER_DAYS = 90;
 export const POT_GRACE_DAYS = 14;
 export const REMINDER_DAYS = [3, 14];
 /** How far ahead a gift can be dated, and how long a pot can stay open. */
 export const MAX_AHEAD_DAYS = 365;
 export const POT_MAX_DAYS = 90;
-export const CARD_MONTHS = 24;
-export const BUSINESS_FEE_BPS = 200;
-export const VAT_BPS = 1500;
+/** One date for the whole gift, counted from the day it is sent. What is unspent by then becomes Avalan's income, its only income. SAMA 2.4.5: within 2 years. */
+export const VALID_MONTHS = 24;
+export const validUntil = (sentAt: number) => { const d = new Date(sentAt); d.setUTCMonth(d.getUTCMonth() + VALID_MONTHS); return d.getTime(); };
 export const DAY = 86_400_000;
 
 export const PAY_METHODS = ['mada', 'apple_pay', 'stc_pay', 'card'] as const;
@@ -24,11 +23,8 @@ export const OCCASIONS = [
 ] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 
-export const GIFT_STATUSES = ['scheduled', 'sent', 'delivered', 'failed', 'opened', 'claimed', 'returned'] as const;
+export const GIFT_STATUSES = ['scheduled', 'sent', 'delivered', 'failed', 'opened', 'claimed', 'returned', 'expired'] as const;
 export type GiftStatus = (typeof GIFT_STATUSES)[number];
-
-/** Percentage in basis points, rounded half up to the nearest halala. */
-export const bps = (amount: number, points: number) => Math.round((amount * points) / 10_000);
 
 /** ٠١٢ and ۰۱۲ to 012. */
 export const latinDigits = (s: string) =>

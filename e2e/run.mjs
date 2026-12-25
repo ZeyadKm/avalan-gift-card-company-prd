@@ -70,13 +70,13 @@ async function loop(lang, viewport, base) {
   await go('/partners'); await snap('11-partners'); await btn(/Rakwa|ركوة/).click();
   await page.locator('#code').fill(code); await page.locator('#code').press('Enter'); await page.locator('#amt').fill('45.50'); await page.locator('#amt').press('Enter');
   await page.getByText(/74\.5/).first().waitFor(); await snap('12-till');
-  // US-18 to US-20: company list, refused maker, approval, invoice.
+  // US-18 to US-20: company list, refused maker, approval, receipt.
   await go('/partners'); await btn(/Khalid|خالد/).click(); await btn(/New list|قائمة جديدة/).click();
   await btn(/Try a list|جرّب بقائمة/).click(); await page.getByText(/Row 3|الصف 3/).waitFor(); await snap('13-list-errors');
   await page.locator('.rows a').first().click(); await page.locator('.panel').waitFor(); assert.equal(await btn(/Approve and send|اعتمد وأرسل/).count(), 0);
   await go('/partners'); await btn(/Maha|مها/).click(); await page.locator('.rows a').last().click();
   await btn(/Approve and send|اعتمد وأرسل/).click();
-  await page.locator('.invoice').waitFor(); await snap('14-invoice');
+  await page.locator('.receipt').waitFor(); await snap('14-receipt');
   // A staff gift that cannot be delivered is corrected by the approver.
   await go('/partners'); await btn(/Khalid|خالد/).click(); await btn(/New list|قائمة جديدة/).click();
   await page.locator('.panel input[type=text], .panel input:not([type])').first().fill(lang === 'ar' ? 'فريق الدعم' : 'Support team');
@@ -89,6 +89,10 @@ async function loop(lang, viewport, base) {
   await go('/qattah'); await page.locator('form').waitFor(); await snap('16-new-qattah');
   // US-24: after all of that, the books balance.
   await go('/partners'); await btn(/Avalan operations|عمليات أفالان/).click(); await page.locator('.verdict[data-ok]').waitFor(); await snap('17-ops');
+  // US-26: two years on, what was never spent becomes income and the books still balance.
+  await go('/sandbox'); await btn(/2 years|سنتين/).click(); await page.waitForFunction(() => /2028|2029/.test(document.querySelector('.clock').textContent));
+  await go(track); await page.getByText(/Good until|صالحة حتى/).waitFor();
+  await go('/partners'); await btn(/Avalan operations|عمليات أفالان/).click(); await page.locator('.verdict[data-ok]').waitFor(); await page.getByText(/expired unclaimed|انتهت ولم تُستلم/).waitFor(); await snap('18-expired');
   assert.deepEqual(errors, []); assert.deepEqual(a11y, []); console.log(`${lang} ${viewport.width}px: whole loop passed`); await ctx.close();
 }
 const plans = [['ar', { width: 390, height: 844 }, 8791], ['en', { width: 1440, height: 900 }, 8792]];

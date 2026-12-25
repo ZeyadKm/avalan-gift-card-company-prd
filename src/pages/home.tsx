@@ -44,7 +44,7 @@ export function Home() {
           <p>{l('تشوف هديتك وهي تنطلق وتوصل وتنفتح. الرقم غلط؟ صحّحه بنفسك. غيّرت رأيك؟ استرجع المبلغ كاملاً ما دام المتجر لم يُختر بعد.', 'Watch it leave, land and open. Wrong number? Fix it yourself. Changed your mind? Take the full amount back, any time before they choose a shop.')}</p>
         </div>
         <CustodyLine at={2} stops={[{ label: l('انطلقت', 'Sent') }, { label: l('وصلت', 'Delivered') }, { label: l('فُتحت', 'Opened') }, { label: l('اختاروا متجرهم', 'Shop chosen') }]} />
-        <p className="follow-end">{l('وإن لم يستلمها أحد خلال 90 يوماً، يعود المبلغ إليك من نفسه.', 'And if nobody claims it in 90 days, the money comes back by itself.')}</p>
+        <p className="follow-end">{l('أمامهم سنتان لصرفها، والتاريخ واضح لك ولهم. ما لم يُصرف قبله ينتهي.', 'They have two years to spend it, and you both see the date. Anything unspent by then expires.')}</p>
       </section>
 
       <section className="pot-band" data-ink="cobalt">
@@ -82,7 +82,7 @@ export function Home() {
       <section className="firms" data-ink="violet">
         <div>
         <h2>{l('لفريقك كله، بملف واحد', 'For the whole team, from one file')}</h2>
-        <p>{l('ارفع قائمة الأسماء. نوضّح لك الصف الذي فيه خطأ قبل الدفع، ويعتمدها شخص ثانٍ، وتستلم فاتورة ضريبية. الرسوم 2٪ من القيمة.', 'Upload a list of names. We point to any row with a mistake before you pay, a second person approves it, and you get a tax invoice. The fee is 2% of the value.')}</p>
+        <p>{l('ارفع قائمة الأسماء. نوضّح لك الصف الذي فيه خطأ قبل الدفع، ويعتمدها شخص ثانٍ، وتستلم إيصالاً. تدفع قيمة الهدايا فقط، بلا رسوم.', 'Upload a list of names. We point to any row with a mistake before you pay, a second person approves it, and you get a receipt. You pay the value of the gifts and nothing on top.')}</p>
         <Link className="btn btn-paper" href="/partners">{l('جرّب حساب الشركات', 'Try the company account')}</Link>
         </div>
         <table aria-label={l('مثال على قائمة فيها خطأ', 'Example list with a mistake')}><tbody>

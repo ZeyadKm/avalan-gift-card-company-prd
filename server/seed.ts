@@ -6,25 +6,25 @@ import { hashPassword } from './vault.ts';
 
 export const DEMO_PASSWORD = 'avalan-demo';
 /** Every shop here is invented. Replace with signed partners. */
-const SHOPS: [string, string, string, string, string, string, number, number][] = [
-  ['rakwa', 'ركوة', 'Rakwa', 'coffee', 'قهوة سعودية ومختصة', 'Saudi and speciality coffee', 25, 1000],
-  ['tamra', 'تمرة وفستق', 'Tamra & Pistachio', 'sweets', 'تمور محشية وحلويات', 'Stuffed dates and sweets', 25, 1000],
-  ['dukhoon', 'دخون الدار', 'Dukhoon Aldar', 'perfume', 'عود وبخور وعطور', 'Oud, incense and perfume', 50, 1200],
-  ['nasij', 'نسيج', 'Naseej', 'fashion', 'عبايات وأزياء يومية', 'Abayas and everyday wear', 50, 1000],
-  ['warraq', 'الورّاق', 'Alwarraq', 'books', 'كتب وقرطاسية', 'Books and stationery', 25, 800],
-  ['mezan', 'ميزان المطبخ', 'Mizan Kitchen', 'home', 'أدوات مطبخ ومفارش', 'Kitchenware and linen', 50, 900],
-  ['dawlab', 'دولاب الألعاب', 'Toy Dolab', 'kids', 'ألعاب ومستلزمات مواليد', 'Toys and newborn essentials', 25, 900],
-  ['shahin', 'شاحن', 'Shahin', 'electronics', 'أجهزة وإكسسوارات', 'Devices and accessories', 50, 500],
-  ['wadi', 'وادي للرحلات', 'Wadi Trips', 'travel', 'رحلات بر وكشتات', 'Desert camps and day trips', 100, 800],
-  ['saha', 'ساحة', 'Saha', 'sport', 'أندية وملابس رياضية', 'Gyms and sportswear', 50, 800],
+const SHOPS: [string, string, string, string, string, string, number][] = [
+  ['rakwa', 'ركوة', 'Rakwa', 'coffee', 'قهوة سعودية ومختصة', 'Saudi and speciality coffee', 25],
+  ['tamra', 'تمرة وفستق', 'Tamra & Pistachio', 'sweets', 'تمور محشية وحلويات', 'Stuffed dates and sweets', 25],
+  ['dukhoon', 'دخون الدار', 'Dukhoon Aldar', 'perfume', 'عود وبخور وعطور', 'Oud, incense and perfume', 50],
+  ['nasij', 'نسيج', 'Naseej', 'fashion', 'عبايات وأزياء يومية', 'Abayas and everyday wear', 50],
+  ['warraq', 'الورّاق', 'Alwarraq', 'books', 'كتب وقرطاسية', 'Books and stationery', 25],
+  ['mezan', 'ميزان المطبخ', 'Mizan Kitchen', 'home', 'أدوات مطبخ ومفارش', 'Kitchenware and linen', 50],
+  ['dawlab', 'دولاب الألعاب', 'Toy Dolab', 'kids', 'ألعاب ومستلزمات مواليد', 'Toys and newborn essentials', 25],
+  ['shahin', 'شاحن', 'Shahin', 'electronics', 'أجهزة وإكسسوارات', 'Devices and accessories', 50],
+  ['wadi', 'وادي للرحلات', 'Wadi Trips', 'travel', 'رحلات بر وكشتات', 'Desert camps and day trips', 100],
+  ['saha', 'ساحة', 'Saha', 'sport', 'أندية وملابس رياضية', 'Gyms and sportswear', 50],
 ];
 
 export function seed(c: Ctx) {
   if (c.db.get('SELECT 1 x FROM merchants LIMIT 1')) return;
   c.db.tx(() => {
-    for (const [id, name_ar, name_en, category, about_ar, about_en, min, commission_bps] of SHOPS)
-      c.db.insert('merchants', { id, name_ar, name_en, category, about_ar, about_en, min: min * 100, commission_bps });
-    c.db.insert('orgs', { id: 'org_sadeem', name_ar: 'شركة سديم التقنية', name_en: 'Sadeem Technology', vat_no: '311111111100003' });
+    for (const [id, name_ar, name_en, category, about_ar, about_en, min] of SHOPS)
+      c.db.insert('merchants', { id, name_ar, name_en, category, about_ar, about_en, min: min * 100 });
+    c.db.insert('orgs', { id: 'org_sadeem', name_ar: 'شركة سديم التقنية', name_en: 'Sadeem Technology' });
     const pass = hashPassword(DEMO_PASSWORD);
     const staff: [string, string, string, string, string, string | null, string | null][] = [
       ['stf_khalid', 'khalid@sadeem.example', 'خالد، الموارد البشرية', 'Khalid, HR', 'maker', 'org_sadeem', null],
@@ -37,7 +37,7 @@ export function seed(c: Ctx) {
 
     const k = checkCsv('نورة العتيبي,0501112201,250\nفهد الحربي,0501112202,250\nلمى الشمري,0501112203,400\nعبدالله القحطاني,0501112204,250\nجود الدوسري,0501112205,600');
     const id = newId('bat');
-    c.db.insert('batches', { id, org_id: 'org_sadeem', title: 'موظفو الربع الرابع', occasion: 'thanks', message: 'شكراً على ربع استثنائي. تستاهلون.', send_at: now(c) + 5 * 60_000, face: k.face, fee: k.fee, vat: k.vat, created_by: 'stf_khalid', created_at: now(c) });
+    c.db.insert('batches', { id, org_id: 'org_sadeem', title: 'موظفو الربع الرابع', occasion: 'thanks', message: 'شكراً على ربع استثنائي. تستاهلون.', send_at: now(c) + 5 * 60_000, face: k.face, created_by: 'stf_khalid', created_at: now(c) });
     for (const r of k.rows) c.db.insert('batch_rows', { batch_id: id, ...r });
 
     const pot = newId('pot');

@@ -91,7 +91,7 @@ describe('money is never taken for nothing', () => {
 });
 
 describe('one failure does not stop the rest', () => {
-  it('a messaging outage for one number leaves buying, refunds and returns working', async () => {
+  it('a messaging outage for one number leaves buying, delivery and expiry working', async () => {
     const send = w.c.messaging.send;
     w.c.messaging = { send: async (r) => { if (r.phone.endsWith('6666')) throw new Error('boom'); return send(r); } };
     const first = await w.call('/orders', w.order({ gifts: [{ name: 'أ', phone: '0550006666', amount: 100_00 }] }));
@@ -101,8 +101,8 @@ describe('one failure does not stop the rest', () => {
     for (let i = 0; i < 40; i++) await later(65 * 60_000);
     expect((await w.call(`/orders/${first.data.token}`)).data.gifts[0].status).toBe('failed'); // Gave up and told the sender.
     expect(w.inbox('4567').some((m) => m.kind === 'failed')).toBe(true);
-    await w.days(90);
-    expect(w.refunds.map((r) => r.amount).sort()).toEqual([100_00, 300_00]);
+    await w.days(732);
+    expect((await w.call(`/orders/${other.token}`)).data.gifts[0].status).toBe('expired');
   });
   it('one stuck refund does not block another', async () => {
     const refund = w.c.payments.refund;

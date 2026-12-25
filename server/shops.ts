@@ -1,4 +1,4 @@
-import { VAT_BPS, bps, latinDigits, maskPhone } from '../shared/rules.ts';
+import { latinDigits, maskPhone } from '../shared/rules.ts';
 import type { Staff } from './auth.ts';
 import { AppError, type Ctx, audit, limit, newId, now, refuseIfLimited } from './ctx.ts';
 import { owed, post, proof } from './ledger.ts';
@@ -27,19 +27,18 @@ export function redeem(c: Ctx, s: Staff, r: { code: string; amount: number; idem
       return { taken: prev.amount, balance: prev.balance_after };
     }
     if (!c.db.run('UPDATE cards SET balance=balance-? WHERE id=? AND balance>=?', r.amount, k.id, r.amount)) throw new AppError('not_enough_balance', 409, { balance: k.balance });
-    const rate = c.db.get<{ commission_bps: number }>('SELECT commission_bps FROM merchants WHERE id=?', s.merchant_id)!.commission_bps;
-    const commission = bps(r.amount, rate), vat = bps(commission, VAT_BPS), balance = k.balance - r.amount;
-    c.db.insert('redemptions', { id: newId('rdm'), card_id: k.id, merchant_id: s.merchant_id, idem: r.idem, amount: r.amount, commission, vat, balance_after: balance, staff_id: s.id, at: now(c) });
-    post(c, 'card spent', k.id, [['cards_owed', r.amount], [`shop:${s.merchant_id!}`, -(r.amount - commission - vat)], ['commission', -commission], ['vat', -vat]]);
+    const balance = k.balance - r.amount;
+    c.db.insert('redemptions', { id: newId('rdm'), card_id: k.id, merchant_id: s.merchant_id, idem: r.idem, amount: r.amount, balance_after: balance, staff_id: s.id, at: now(c) });
+    post(c, 'card spent', k.id, [['cards_owed', r.amount], [`shop:${s.merchant_id!}`, -r.amount]]);
     return { taken: r.amount, balance };
   });
 }
 
 export function shopSummary(c: Ctx, s: Staff) {
-  const t = c.db.get<{ amount: number; commission: number; vat: number }>('SELECT COALESCE(SUM(amount),0) amount, COALESCE(SUM(commission),0) commission, COALESCE(SUM(vat),0) vat FROM redemptions WHERE merchant_id=?', s.merchant_id)!;
+  const spent = c.db.get<{ s: number }>('SELECT COALESCE(SUM(amount),0) s FROM redemptions WHERE merchant_id=?', s.merchant_id)!.s;
   const payable = owed(c, `shop:${s.merchant_id!}`);
   return {
-    shop: s.merchant_id, spent: t.amount, commission: t.commission, vat: t.vat, payable, settled: t.amount - t.commission - t.vat - payable,
+    shop: s.merchant_id, spent, payable, settled: spent - payable,
     recent: c.db.all<{ amount: number; at: number }>('SELECT amount, at FROM redemptions WHERE merchant_id=? ORDER BY at DESC, rowid DESC LIMIT 12', s.merchant_id),
   };
 }
@@ -49,7 +48,7 @@ export function shopSummary(c: Ctx, s: Staff) {
 export function opsView(c: Ctx) {
   const n = (sql: string) => c.db.get<{ n: number }>(sql)!.n;
   return {
-    proof: proof(c), cash: 0 - owed(c, 'cash'), commission: owed(c, 'commission'), fees: owed(c, 'fees'), vat: owed(c, 'vat'),
+    proof: proof(c), cash: 0 - owed(c, 'cash'), income: { gifts: n(`SELECT COALESCE(SUM(amount),0) n FROM gifts WHERE status='expired'`), cards: n('SELECT COALESCE(SUM(expired),0) n FROM cards') },
     byStatus: Object.fromEntries(c.db.all<{ status: string; n: number }>('SELECT status, COUNT(*) n FROM gifts GROUP BY status').map((x) => [x.status, x.n])),
     refundsQueued: n(`SELECT COUNT(*) n FROM refunds WHERE status='queued'`),
     stuck: c.db.all<{ id: string; name: string; phone: string; amount: number; send_at: number; kind: string }>(

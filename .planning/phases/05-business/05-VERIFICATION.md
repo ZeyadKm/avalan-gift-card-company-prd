@@ -13,4 +13,4 @@ score: 2/2 must-haves verified
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
 | 1 | A maker cannot approve their own batch | ✓ VERIFIED | tests/partners.test.ts "US-19 needs a second person, even when the maker holds the approver role" |
-| 2 | An approved batch yields an invoice whose totals match the ledger | ✓ VERIFIED | tests/partners.test.ts "US-20 the invoice taxes only the fee and carries a readable ZATCA payload", with the company and VAT balances proved after every test |
+| 2 | An approved batch yields a receipt whose total matches the ledger | ✓ VERIFIED | tests/partners.test.ts "US-20 a company pays the value of the gifts and nothing else", with the company balance proved after every test |

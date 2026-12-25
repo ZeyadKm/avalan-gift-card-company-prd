@@ -1,15 +1,15 @@
 import {
-  CARD_MONTHS, DAY, type GiftStatus, MAX_AHEAD_DAYS, MAX_SHOPS_PER_GIFT, type Occasion, type PayMethod, REMINDER_DAYS, RETURN_AFTER_DAYS,
+  DAY, type GiftStatus, MAX_AHEAD_DAYS, MAX_SHOPS_PER_GIFT, type Occasion, type PayMethod, REMINDER_DAYS, validUntil,
 } from '../shared/rules.ts';
 import type { Session } from './auth.ts';
-import { AppError, type Ctx, clearLimit, inMonths, limit, newId, newSecret, now } from './ctx.ts';
+import { AppError, type Ctx, clearLimit, limit, newId, newSecret, now } from './ctx.ts';
 import { type Line, post } from './ledger.ts';
 import { type OutboxRow, giftMessage, tellPayer } from './messages.ts';
 import { alreadyUsed, backoff, payFor, payRefunds, quietly, refund, sweep } from './payments.ts';
 import { randomDigits } from './vault.ts';
 
 export interface Order { id: string; token: string; manage_hash: string; kind: 'personal' | 'qattah' | 'business'; payer_name: string; payer_phone: string | null; org_id: string | null; pot_id: string | null; batch_id: string | null; total: number; payment_ref: string | null; created_at: number }
-export interface Gift { id: string; order_id: string; token_enc: string; misses: number; name: string; phone: string; amount: number; merchant_id: string | null; occasion: Occasion; message: string; lang: 'ar' | 'en'; status: GiftStatus; send_at: number; reminders: number; view_hash: string | null; thanks: string | null; created_at: number }
+export interface Gift { id: string; order_id: string; token_enc: string; misses: number; name: string; phone: string; amount: number; merchant_id: string | null; occasion: Occasion; message: string; lang: 'ar' | 'en'; status: GiftStatus; send_at: number; expires_at: number; reminders: number; view_hash: string | null; thanks: string | null; created_at: number }
 export interface NewGift { name: string; phone: string; amount: number; merchantId?: string | null; occasion: Occasion; message: string; lang: 'ar' | 'en'; sendAt: number }
 
 const event = (c: Ctx, giftId: string, type: string, detail: string | null = null) => c.db.insert('events', { gift_id: giftId, type, detail, at: now(c) });
@@ -46,7 +46,7 @@ export function createOrder(c: Ctx, o: { kind: Order['kind']; idem: string; paye
     const gid = newId('gft');
     c.db.insert('gifts', {
       id: gid, order_id: id, ...link(c), name: g.name, phone: g.phone, amount: g.amount, merchant_id: g.merchantId ?? null,
-      occasion: g.occasion, message: g.message, lang: g.lang, status: 'scheduled', send_at: Math.max(g.sendAt, t), created_at: t,
+      occasion: g.occasion, message: g.message, lang: g.lang, status: 'scheduled', send_at: Math.max(g.sendAt, t), expires_at: validUntil(Math.max(g.sendAt, t)), created_at: t,
     });
     event(c, gid, 'paid');
   }
@@ -92,7 +92,7 @@ export function track(c: Ctx, token: string, key: string | undefined, s: Session
   const manage = canManage(c, o, key, s);
   const gifts = c.db.all<Gift>('SELECT * FROM gifts WHERE order_id=? ORDER BY rowid', o.id).map((g) => ({
     id: g.id, name: g.name, phone: manage ? g.phone : null, last4: manage ? g.phone.slice(-4) : null, amount: g.amount, merchantId: g.merchant_id, occasion: g.occasion, message: g.message,
-    status: g.status, sendAt: g.send_at, returnsAt: g.send_at + RETURN_AFTER_DAYS * DAY, thanks: g.thanks,
+    status: g.status, sendAt: g.send_at, expiresAt: g.expires_at, thanks: g.thanks,
     events: c.db.all<{ type: string; detail: string | null; at: number }>('SELECT type, detail, at FROM events WHERE gift_id=? ORDER BY id', g.id),
   }));
   return { kind: o.kind, payerName: o.payer_name, total: o.total, createdAt: o.created_at, canManage: manage, gifts };
@@ -105,6 +105,7 @@ function managed(c: Ctx, token: string, giftId: string, key: string | undefined,
   if (!canManage(c, o, key, s)) throw new AppError('not_yours', 403);
   if (g.status === 'claimed') throw new AppError('already_claimed', 409);
   if (g.status === 'returned') throw new AppError('already_returned', 409);
+  if (g.status === 'expired' || g.expires_at <= now(c)) throw new AppError('gift_expired', 409);
   return g;
 }
 type Key = string | undefined;
@@ -123,7 +124,7 @@ export function reschedule(c: Ctx, token: string, giftId: string, at: number, ke
   const g = managed(c, token, giftId, key, s);
   if (g.status !== 'scheduled') throw new AppError('already_sent', 409);
   checkTime(c, at);
-  c.db.tx(() => { c.db.run('UPDATE gifts SET send_at=? WHERE id=?', at, g.id); event(c, g.id, 'rescheduled'); });
+  c.db.tx(() => { c.db.run('UPDATE gifts SET send_at=?, expires_at=? WHERE id=?', at, validUntil(at), g.id); event(c, g.id, 'rescheduled'); });
 }
 export function resend(c: Ctx, token: string, giftId: string, key: Key, s: Session) {
   const g = managed(c, token, giftId, key, s);
@@ -137,11 +138,11 @@ export function resend(c: Ctx, token: string, giftId: string, key: Key, s: Sessi
   });
 }
 export function cancel(c: Ctx, token: string, giftId: string, key: Key, s: Session) {
-  returnGift(c, managed(c, token, giftId, key, s), 'cancelled');
+  returnGift(c, managed(c, token, giftId, key, s));
 }
 
-/** US-08, US-09, US-17, US-21. Puts the money back where it came from. */
-export function returnGift(c: Ctx, g: Gift, reason: 'cancelled' | 'unclaimed') {
+/** US-08, US-17, US-21. Puts the money back where it came from. */
+function returnGift(c: Ctx, g: Gift) {
   c.db.tx(() => {
     if (!move(c, g.id, LIVE, 'returned')) throw new AppError('already_claimed', 409);
     c.db.run(`UPDATE outbox SET status='cancelled' WHERE gift_id=? AND status='queued'`, g.id);
@@ -150,10 +151,20 @@ export function returnGift(c: Ctx, g: Gift, reason: 'cancelled' | 'unclaimed') {
     if (o.kind === 'business') back = [`org:${o.org_id}`, -g.amount];
     else if (o.kind === 'qattah') refundShares(c, o.pot_id!);
     else refund(c, o.payment_ref!, g.amount);
-    post(c, `gift returned: ${reason}`, g.id, [['gifts_owed', g.amount], back]);
-    event(c, g.id, 'returned', reason);
-    if (reason === 'unclaimed') tellPayer(c, o.payer_phone, 'returned', `لم تُستلم هديتك إلى ${g.name}، وأعدنا لك كامل المبلغ.`, `/t/${o.token}`);
+    post(c, 'gift returned', g.id, [['gifts_owed', g.amount], back]);
+    event(c, g.id, 'returned');
   });
+}
+/** US-09. The expiry date is shown before payment, in the message, and on every page about the gift. Unspent money becomes income here and nowhere else. */
+function expireGift(c: Ctx, g: Gift) {
+  if (!move(c, g.id, LIVE, 'expired')) return;
+  c.db.run(`UPDATE outbox SET status='cancelled' WHERE gift_id=? AND status='queued'`, g.id);
+  post(c, 'gift expired', g.id, [['gifts_owed', g.amount], ['expired', -g.amount]]);
+  event(c, g.id, 'expired');
+}
+function expireCard(c: Ctx, k: { id: string; balance: number }) {
+  if (!c.db.run('UPDATE cards SET expired=balance, balance=0 WHERE id=? AND balance=?', k.id, k.balance)) return;
+  post(c, 'card expired', k.id, [['cards_owed', k.balance], ['expired', -k.balance]]);
 }
 export function refundShares(c: Ctx, potId: string) {
   for (const s of c.db.all<{ id: string; payment_ref: string; amount: number }>('SELECT id, payment_ref, amount FROM shares WHERE pot_id=? AND refunded=0', potId)) {
@@ -176,21 +187,22 @@ const MAX_MISSES = 20;
 /** US-11. Before the check, only the sender's name and occasion are shown. */
 export function receive(c: Ctx, token: string, key: Key) {
   const g = giftByToken(c, token), o = orderOf(c, g);
-  const open = { sender: o.payer_name, name: g.name, occasion: g.occasion, group: o.kind === 'qattah', returned: g.status === 'returned', gift: null };
-  if (open.returned || !canView(c, g, key)) return open;
-  const cards = c.db.all<{ id: string; merchant_id: string; amount: number; balance: number; code_enc: string; expires_at: number }>('SELECT * FROM cards WHERE gift_id=? ORDER BY rowid', g.id);
+  const open = { sender: o.payer_name, name: g.name, occasion: g.occasion, group: o.kind === 'qattah', returned: g.status === 'returned', expired: g.status === 'expired', gift: null };
+  if (open.returned || open.expired || !canView(c, g, key)) return open;
+  const cards = c.db.all<{ id: string; merchant_id: string; amount: number; balance: number; expired: number; code_enc: string; expires_at: number }>('SELECT * FROM cards WHERE gift_id=? ORDER BY rowid', g.id);
   return {
     ...open,
     gift: {
-      amount: g.amount, message: g.message, merchantId: g.merchant_id, claimed: g.status === 'claimed', thanks: g.thanks, sentAt: g.send_at, returnsAt: g.send_at + RETURN_AFTER_DAYS * DAY,
+      amount: g.amount, message: g.message, merchantId: g.merchant_id, claimed: g.status === 'claimed', thanks: g.thanks, sentAt: g.send_at, expiresAt: g.expires_at,
       wishes: o.pot_id ? c.db.all<{ name: string; wish: string }>('SELECT name, wish FROM shares WHERE pot_id=? ORDER BY at, rowid', o.pot_id) : [],
-      cards: cards.map((k) => ({ id: k.id, merchantId: k.merchant_id, amount: k.amount, balance: k.balance, code: c.vault.open(k.code_enc), expiresAt: k.expires_at })),
+      cards: cards.map((k) => ({ id: k.id, merchantId: k.merchant_id, amount: k.amount, balance: k.balance, expired: k.expires_at <= now(c), code: c.vault.open(k.code_enc), expiresAt: k.expires_at })),
     },
   };
 }
 export function openGift(c: Ctx, token: string, last4: string) {
   const g = giftByToken(c, token);
   if (g.status === 'returned') throw new AppError('already_returned', 409);
+  if (g.status === 'expired' || (g.status !== 'claimed' && g.expires_at <= now(c))) throw new AppError('gift_expired', 409);
   limit(c, `last4:${g.id}`, 5, 15 * 60_000);
   if (g.misses >= MAX_MISSES) throw new AppError('link_locked', 429);
   if (g.phone.slice(-4) !== last4) {
@@ -219,13 +231,14 @@ export function claim(c: Ctx, token: string, key: Key, parts: { merchantId: stri
   if (parts.length < 1 || parts.length > MAX_SHOPS_PER_GIFT || new Set(parts.map((p) => p.merchantId)).size !== parts.length) throw new AppError('bad_split');
   if (parts.reduce((s, p) => s + p.amount, 0) !== g.amount) throw new AppError('split_must_match');
   for (const p of parts) checkShop(c, p.merchantId, p.amount);
+  if (g.expires_at <= now(c)) throw new AppError(g.status === 'returned' ? 'already_returned' : g.status === 'claimed' ? 'already_claimed' : 'gift_expired', 409);
   c.db.tx(() => {
     if (!move(c, g.id, ['opened'], 'claimed')) throw new AppError(g.status === 'returned' ? 'already_returned' : 'already_claimed', 409);
     for (const p of parts) {
       const code = randomDigits(12);
       c.db.insert('cards', {
         id: newId('crd'), gift_id: g.id, merchant_id: p.merchantId, amount: p.amount, balance: p.amount,
-        code_enc: c.vault.seal(code), code_hash: c.vault.digest(`code:${code}`), expires_at: inMonths(now(c), CARD_MONTHS),
+        code_enc: c.vault.seal(code), code_hash: c.vault.digest(`code:${code}`), expires_at: g.expires_at,
       });
     }
     post(c, 'gift claimed', g.id, [['gifts_owed', g.amount], ['cards_owed', -g.amount]]);
@@ -242,7 +255,7 @@ export function thank(c: Ctx, token: string, key: Key, text: string) {
   });
 }
 
-/* ---------- The clock: sending, retrying, reminding, returning ---------- */
+/* ---------- The clock: sending, retrying, reminding, expiring ---------- */
 
 const MAX_SENDS = 8;
 let running = false;
@@ -263,7 +276,8 @@ export async function tick(c: Ctx) {
         c.db.run('UPDATE gifts SET reminders=reminders+1 WHERE id=?', g.id);
         event(c, g.id, 'reminded');
       });
-    await each('returning', c.db.all<Gift>(`SELECT * FROM gifts WHERE status IN (${inList(LIVE)}) AND send_at<=?`, t - RETURN_AFTER_DAYS * DAY), (g) => returnGift(c, g, 'unclaimed'));
+    await each('expiring', c.db.all<Gift>(`SELECT * FROM gifts WHERE status IN (${inList(LIVE)}) AND expires_at<=?`, t), (g) => expireGift(c, g));
+    for (const k of c.db.all<{ id: string; balance: number }>('SELECT id, balance FROM cards WHERE balance>0 AND expires_at<=?', t)) await quietly(`expiring ${k.id}`, () => c.db.tx(() => expireCard(c, k)));
     await sweep(c);
     await payRefunds(c);
     await sendMessages(c, t);

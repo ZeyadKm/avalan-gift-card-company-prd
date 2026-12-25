@@ -89,6 +89,7 @@ export function PotPage({ token }: { token: string }) {
             </div>
             <Area label={l('أمنيتك', 'Your wish')} max={200} rows={2} value={wish} onChange={setWish} placeholder={l(OCC[p.occasion].wordsAr, OCC[p.occasion].wordsEn)} />
             <PayChoice value={method} onChange={setMethod} decline={decline} onDecline={setDecline} />
+            <p className="aside-note">{l('تجمع القطّة في هدية واحدة صالحة سنتين من يوم إرسالها. ما لم يُصرف قبلها ينتهي.', 'Everyone’s shares become one gift, good for two years from the day it is sent. Anything unspent by then expires.')}</p>
             <Problem>{pay.problem}</Problem>
             <button className="btn" disabled={pay.busy || low || badText(name)}>{l(`ادفع ${low ? '' : sar(a!, l)}`, `Pay ${low ? '' : sar(a!, l)}`)}</button>
           </form>}

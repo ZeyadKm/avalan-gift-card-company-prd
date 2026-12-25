@@ -1,6 +1,6 @@
 # Avalan · أفالان
 
-Gift value for Saudi Arabia: one gift made out to a person by name, spent at up to three shops, and returned to the sender if nobody claims it. Arabic first, English throughout.
+Gift value for Saudi Arabia: one gift made out to a person by name, spent at up to three shops within two years. No fees; Avalan's income is what expires unspent. Arabic first, English throughout.
 
 **This is a sandbox.** Every shop, company and person in it is invented, no payment provider or messaging service is connected, and no money moves. Setting `AVALAN_MODE=live` makes the server refuse to start, because no live provider exists yet. The launch gates are in [docs/PRD.md](docs/PRD.md).
 

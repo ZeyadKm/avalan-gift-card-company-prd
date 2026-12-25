@@ -2,7 +2,7 @@
 phase: 06-counterparties
 plan: 01
 subsystem: counterparties
-requirements-completed: [MER-01, MER-02, OPS-01]
+requirements-completed: [MER-01, MER-02, OPS-01, OPS-02]
 key-files:
   created:
     - server/shops.ts
@@ -16,7 +16,7 @@ status: complete
 
 # Phase 6: Counterparties Summary
 
-**Tills take part or all of a code; operations sees nine balances proved against separate records.**
+**Tills take part or all of a code; operations sees eight balances proved against separate records.**
 
 ## Accomplishments
 - A partial spend leaves the right balance, and a repeat tap changes nothing

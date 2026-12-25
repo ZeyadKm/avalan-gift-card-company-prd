@@ -5,7 +5,7 @@ import { latinDigits, localPhone } from '../../shared/rules.ts';
 import { api, day, sar, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
 import { Field, Loading, PhoneField, Problem } from '../ui.tsx';
 
-export const STATUS: Record<GiftStatus, [string, string]> = { scheduled: ['مجدولة', 'Scheduled'], sent: ['انطلقت', 'Sent'], delivered: ['وصلت', 'Delivered'], failed: ['تعثّرت', 'Not delivered'], opened: ['فُتحت', 'Opened'], claimed: ['استُلمت', 'Claimed'], returned: ['أُعيدت', 'Returned'] };
+export const STATUS: Record<GiftStatus, [string, string]> = { scheduled: ['مجدولة', 'Scheduled'], sent: ['انطلقت', 'Sent'], delivered: ['وصلت', 'Delivered'], failed: ['تعثّرت', 'Not delivered'], opened: ['فُتحت', 'Opened'], claimed: ['استُلمت', 'Claimed'], returned: ['أُعيدت', 'Returned'], expired: ['انتهت', 'Expired'] };
 interface M { phone: string; orders: { token: string; total: number; at: number; kind: string; gifts: { name: string; status: GiftStatus; occasion: Occasion }[] }[]; pots: { token: string; title: string; status: string }[] }
 
 export function Mine() {

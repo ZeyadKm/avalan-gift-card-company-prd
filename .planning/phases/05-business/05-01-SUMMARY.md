@@ -15,8 +15,8 @@ status: complete
 
 # Phase 5: Business Summary
 
-**CSV in, errors by row, second-person approval, tax invoice out, and repair of failed gifts.**
+**CSV in, errors by row, second-person approval, receipt out, and repair of failed gifts.**
 
 ## Accomplishments
 - A maker cannot approve their own batch
-- An approved batch yields an invoice whose totals match the ledger
+- An approved batch yields a receipt whose total matches the ledger

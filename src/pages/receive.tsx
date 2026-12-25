@@ -1,12 +1,12 @@
 import { type FormEvent, useState } from 'react';
 import { MAX_SHOPS_PER_GIFT, type Occasion, latinDigits, parseAmount } from '../../shared/rules.ts';
-import { CAT, OCC, api, day, explain, figure, keep, sar, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
+import { CAT, OCC, api, explain, figure, keep, longDay, sar, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
 import { Band, Note, Rosette, inkFor } from '../note.tsx';
 import { Area, Icon, Loading, Problem, Qr, copy } from '../ui.tsx';
 
-interface Card { id: string; merchantId: string; amount: number; balance: number; code: string; expiresAt: number }
-interface Opened { amount: number; message: string; merchantId: string | null; claimed: boolean; thanks: string | null; sentAt: number; returnsAt: number; wishes: { name: string; wish: string }[]; cards: Card[] }
-interface R { sender: string; name: string; occasion: Occasion; group: boolean; returned: boolean; gift: Opened | null }
+interface Card { id: string; merchantId: string; amount: number; balance: number; code: string; expired: boolean; expiresAt: number }
+interface Opened { amount: number; message: string; merchantId: string | null; claimed: boolean; thanks: string | null; sentAt: number; expiresAt: number; wishes: { name: string; wish: string }[]; cards: Card[] }
+interface R { sender: string; name: string; occasion: Occasion; group: boolean; returned: boolean; expired: boolean; gift: Opened | null }
 
 export function Receive({ token }: { token: string }) {
   const { l, lang } = useLang();
@@ -18,6 +18,8 @@ export function Receive({ token }: { token: string }) {
   if (!data) return <Loading />;
   const from = data.group ? l(`${data.sender} والقروب`, `${data.sender} and friends`) : data.sender;
   if (data.returned) return <section className="page narrow"><h1>{l('لم تعد هذه الهدية متاحة', 'This gift is no longer available')}</h1><p>{l(`عاد المبلغ إلى ${data.sender}.`, `The money went back to ${data.sender}.`)}</p></section>;
+
+  if (data.expired) return <section className="page narrow"><h1>{l('انتهت صلاحية هذه الهدية', 'This gift has expired')}</h1><p>{l(`أرسلها لك ${data.sender} وانتهت مدتها قبل اختيار متجر.`, `${data.sender} sent it to you, and its date passed before a shop was chosen.`)}</p></section>;
 
   if (!data.gift) return (
     <section className="sealed" data-ink="madder">
@@ -40,7 +42,7 @@ export function Receive({ token }: { token: string }) {
       {g.wishes.length > 0 && <ul className="wishes">{g.wishes.map((w, i) => <li key={i}><Rosette name={w.name} /><p dir="auto">{w.wish || l('مبروك!', 'Congratulations!')}<cite>{w.name}</cite></p></li>)}</ul>}
       {g.claimed ? <Cards cards={g.cards} /> : <Pick g={g} sender={data.sender} onDone={reload} headers={headers} token={token} />}
       {g.claimed && <Thanks token={token} headers={headers} sent={g.thanks} sender={data.sender} reload={reload} />}
-      {!g.claimed && <p className="aside-note">{l(`الهدية محفوظة لك حتى ${day(g.returnsAt, lang)}.`, `This is kept for you until ${day(g.returnsAt, lang)}.`)}</p>}
+      {!g.claimed && <p className="aside-note">{l(`اصرفها قبل ${longDay(g.expiresAt, lang)}. ما بقي بعد هذا التاريخ ينتهي.`, `Spend it before ${longDay(g.expiresAt, lang)}. Anything left after that expires.`)}</p>}
     </section>
   );
 }
@@ -93,7 +95,7 @@ function Cards({ cards }: { cards: Card[] }) {
           <Qr text={c.code} label={l(`رمز QR لمتجر ${s?.ar ?? ''}`, `QR code for ${s?.en ?? ''}`)} />
           <div><h2>{s && l(s.ar, s.en)}</h2>
             <p className="code" dir="ltr">{c.code.replace(/(\d{4})(?=\d)/g, '$1 ')}</p>
-            <p>{l('المتبقي', 'Balance')} <b>{sar(c.balance, l)}</b>{c.balance !== c.amount && l(` من ${figure(c.amount)}`, ` of ${figure(c.amount)}`)}<br />{l('صالح حتى', 'Valid until')} {day(c.expiresAt, lang)} {new Date(c.expiresAt).getUTCFullYear()}</p>
+            <p>{l('المتبقي', 'Balance')} <b>{sar(c.balance, l)}</b>{c.balance !== c.amount && l(` من ${figure(c.amount)}`, ` of ${figure(c.amount)}`)}<br />{c.expired ? l('انتهى في', 'Expired on') : l('صالح حتى', 'Valid until')} {longDay(c.expiresAt, lang)}</p>
             <button type="button" className="btn btn-quiet" onClick={async () => setCopied(await copy(c.code) ? c.id : '')}>{copied === c.id ? <><Icon name="check" />{l('نُسخ', 'Copied')}</> : l('انسخ الرمز', 'Copy the code')}</button>
           </div>
         </li>); })}</ul>

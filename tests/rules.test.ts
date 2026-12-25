@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bps, epochToRiyadh, normalisePhone, parseAmount, parseCsv, riyadhToEpoch } from '../shared/rules.ts';
+import { epochToRiyadh, normalisePhone, parseAmount, parseCsv, riyadhToEpoch } from '../shared/rules.ts';
 
 describe('shared rules', () => {
   it('US-01 reads any common Saudi mobile format', () => {
@@ -11,7 +11,6 @@ describe('shared rules', () => {
     expect(parseAmount('١٢٥٠٫٥')).toBe(125050);
     expect(parseAmount('19.99')).toBe(1999);
     for (const a of ['-5', '1.234', 'x', '']) expect(parseAmount(a)).toBeNull();
-    expect(bps(1999, 1500)).toBe(300);
   });
   it('US-03 treats wall-clock time as Riyadh', () => {
     expect(riyadhToEpoch('2027-03-10T08:00')).toBe(Date.parse('2027-03-10T05:00:00Z'));

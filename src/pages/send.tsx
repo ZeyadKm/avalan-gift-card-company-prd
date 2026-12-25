@@ -1,7 +1,7 @@
 import { type FormEvent, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { MAX_GIFT, MAX_RECIPIENTS, MIN_GIFT, OCCASIONS, type Occasion, type PayMethod, epochToRiyadh, isPlainName, normalisePhone, parseAmount, riyadhToEpoch } from '../../shared/rules.ts';
-import { OCC, api, draft, fullDay, giftCount, hijri, keep, newKey, sar, useAction, useCatalogue, useLang, useOnce } from '../lib.tsx';
+import { MAX_GIFT, MAX_RECIPIENTS, MIN_GIFT, OCCASIONS, type Occasion, type PayMethod, epochToRiyadh, isPlainName, normalisePhone, parseAmount, riyadhToEpoch, validUntil } from '../../shared/rules.ts';
+import { OCC, api, draft, fullDay, giftCount, hijri, longDay, keep, newKey, sar, useAction, useCatalogue, useLang, useOnce } from '../lib.tsx';
 import { Note, inkFor } from '../note.tsx';
 import { Area, Choice, Field, Icon, PayChoice, PhoneField, Problem } from '../ui.tsx';
 
@@ -99,7 +99,7 @@ export function Send() {
         <PayChoice value={method} onChange={setMethod} decline={decline} onDecline={setDecline} />
         <Problem>{tried && bad ? l('راجع الحقول المعلّمة قبل الدفع.', 'Check the marked fields before paying.') : problem}</Problem>
         <div className="paybar">
-          <p><span>{people.length > 1 ? `${giftCount(people.length, l)}${l('، بدون رسوم', ', no fees')}` : l('بدون رسوم', 'No fees')}</span><b>{sar(total, l)}</b></p>
+          <p><span>{people.length > 1 ? `${giftCount(people.length, l)}${l('، بدون رسوم', ', no fees')}` : l('بدون رسوم', 'No fees')}<small>{l(`صالحة حتى ${longDay(validUntil(arrives), lang)}`, `Good until ${longDay(validUntil(arrives), lang)}`)}</small></span><b>{sar(total, l)}</b></p>
           <button className="btn" disabled={busy}>{busy ? l('جارٍ الدفع…', 'Paying…') : when === 'later' ? l('ادفع وجدول', 'Pay and schedule') : l('ادفع وأرسل', 'Pay and send')}</button>
         </div>
       </form>

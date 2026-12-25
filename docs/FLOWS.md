@@ -13,14 +13,20 @@ stateDiagram-v2
   opened --> claimed: shops chosen, cards issued
   scheduled --> returned: sender cancels
   sent --> returned: sender cancels
-  failed --> returned: cancel or day 90
-  delivered --> returned: cancel or day 90
-  opened --> returned: cancel or day 90
+  failed --> returned: sender cancels
+  delivered --> returned: sender cancels
+  opened --> returned: sender cancels
+  scheduled --> expired
+  sent --> expired
+  failed --> expired
+  delivered --> expired: 24 months after sending
+  opened --> expired
+  expired --> [*]
   claimed --> [*]
   returned --> [*]
 ```
 
-`claimed` and `returned` are final. Every arrow writes an event the sender can see.
+`claimed`, `returned` and `expired` are final. A claimed gift's cards keep the same expiry date; anything left on them then expires too. Every arrow writes an event the sender can see.
 
 ## Send and receive
 
@@ -74,7 +80,8 @@ flowchart LR
   D -->|Cancel| F[Everyone refunded in full]
   E --> G{Claimed?}
   G -->|Yes| H[Recipient spends]
-  G -->|Cancelled or 90 days| F
+  G -->|Cancelled| F
+  G -->|24 months| X[Expires: Avalan income]
 ```
 
 ## Business batch
@@ -86,9 +93,10 @@ flowchart LR
   B -->|Yes| D[Waiting for approval]
   D --> E{Different person, with balance?}
   E -->|Reject| F[Closed, nothing spent]
-  E -->|Approve| G[Balance debited, gifts created, invoice issued]
+  E -->|Approve| G[Balance debited, gifts created, receipt issued]
   G --> H[Same delivery flow]
-  H -->|Not claimed| I[Returns to company balance]
+  H -->|Taken back| I[Returns to company balance]
+  H -->|24 months| X[Expires: Avalan income]
 ```
 
 ## Where the money sits
@@ -99,18 +107,20 @@ Every row is one balanced entry.
 |---|---|---|
 | Consumer pays | cash | gifts owed |
 | Company tops up | cash | company balance |
-| Batch approved | company balance | gifts owed, fee income, VAT |
+| Batch approved | company balance | gifts owed |
 | Qattah share paid | cash | qattah pots |
 | Qattah sent | qattah pots | gifts owed |
 | Gift claimed | gifts owed | cards owed |
-| Card spent | cards owed | payable to shop, commission income, VAT |
+| Card spent | cards owed | payable to shop, in full |
 | Gift returned | gifts owed | refunds owed, or company balance |
 | Qattah cancelled | qattah pots | refunds owed |
 | Charge undone | cash | refunds owed |
 | Refund paid by the provider | refunds owed | cash |
+| Gift expires unclaimed | gifts owed | expired (income) |
+| Card expires with money left | cards owed | expired (income) |
 | Shop settled | payable to shop | cash |
 
-The operations page proves this continuously: all entries sum to zero, and nine balances (gifts, cards, pots, refunds, cash, companies, shops, income, VAT) equal records kept separately from the ledger.
+The operations page proves this continuously: all entries sum to zero, and eight balances (gifts, cards, pots, refunds, cash, companies, shops, income) equal records kept separately from the ledger.
 
 ## How this was built
 

@@ -187,7 +187,7 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
     app.get('/sandbox/messages', (x) => x.json(c.db.all<{ body: string; link: string | null }>('SELECT id, phone, channel, kind, body, link, status, at FROM outbox ORDER BY id DESC LIMIT 60')
       .map((m) => ({ ...m, body: c.vault.open(m.body), link: m.link && c.vault.open(m.link) }))));
     app.post('/sandbox/advance', async (x) => {
-      const b = await body(x, z.object({ days: z.number().int().min(1).max(120) }));
+      const b = await body(x, z.object({ days: z.number().int().min(1).max(800) }));
       // Walk day by day so reminders and returns happen in the order they really would.
       for (let i = 0; i < b.days; i++) { c.clockOffset += DAY; await run(c); }
       return x.json({ now: now(c) });

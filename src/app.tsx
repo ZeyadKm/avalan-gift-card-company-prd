@@ -57,7 +57,7 @@ function Shell() {
       </main>
       <footer className="foot">
         <span className="brand">{l('أفالان', 'Avalan')}</span>
-        <p>{l('ما تدفعه هو ما يصلهم. وما لم يُستلم خلال 90 يوماً يعود إليك.', 'What you pay is what they get. Anything not claimed in 90 days comes back to you.')}</p>
+        <p>{l('ما تدفعه هو ما يصلهم، بلا رسوم. الهدية صالحة سنتين، وما لم يُصرف قبلها ينتهي.', 'What you pay is what they get, with no fees. Gifts are good for two years, and anything unspent by then expires.')}</p>
         <Link href="/partners">{l('دخول الشركات والمتاجر', 'Companies and shops sign in')}</Link>
       </footer>
     </>

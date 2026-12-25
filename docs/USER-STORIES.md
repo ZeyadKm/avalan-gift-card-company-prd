@@ -32,8 +32,8 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 **US-08 Take it back.** As Noura, I want a full refund until the gift is claimed.
 - The link then says the gift is no longer available. After claiming, cancelling is refused with the reason.
 
-**US-09 Nothing is forgotten.** As Noura, I want an unclaimed gift to return to me.
-- Reminders on day 3 and 14. Full refund on day 90, and the ledger still balances.
+**US-09 Know the date.** As Noura, I want to see how long a gift lasts before I pay, and the recipient to see it too.
+- One date, two years after sending, on the pay bar, the message, the tracking page and the card. Claiming late does not extend it. Reminders on day 3 and 14.
 
 **US-10 Find my gifts.** As a returning sender, I want to sign in with my phone and see what I sent.
 - 6-digit code, 5 minutes, 5 attempts.
@@ -68,9 +68,9 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 **US-19 Two people to spend.** As Maha, I want nothing sent until I approve it.
 - The person who prepared a batch cannot approve it, even with the approver role. Insufficient balance blocks approval.
 
-**US-20 Get a tax invoice.** As Maha, I want an invoice showing face value outside VAT, and the fee with 15% VAT.
+**US-20 Get a receipt.** As Maha, I want to pay the value of the gifts and nothing else, with a receipt that shows it.
 
-**US-21 Report.** As Khalid, I want to see delivered, claimed and returned. Returned gifts go back to our balance.
+**US-21 Report.** As Khalid, I want to see delivered, claimed, returned and expired. Gifts we take back go to our balance; expired ones do not.
 - An approver can correct a number that failed, resend, or take a gift back. A working number cannot be changed.
 
 ## Shops and operations
@@ -78,9 +78,12 @@ Each story is a slice that can be shown working. Acceptance criteria are what th
 **US-22 Redeem at the till.** As Sami, I want to check a code and take part or all of its balance.
 - Another shop's code is refused. A double tap takes the money once. The balance never goes below zero.
 
-**US-23 Know what I am owed.** As a shop owner, I want redeemed, commission, VAT and payable.
+**US-23 Know what I am owed.** As a shop owner, I want what was spent, what was paid to me, and what is still owed. Nothing is deducted.
 
 **US-24 Balance the books.** As operations, I want proof that the ledger balances and that what we owe matches live gifts and cards.
-- Cash is compared with what the payment provider took and refunded, and every company, shop, income and VAT balance with its own records.
+- Cash is compared with what the payment provider took and refunded, and every company, shop and income balance with its own records.
+
+**US-26 Earn only from what expires.** As operations, I want income recorded when a gift or card balance passes its date, and at no other time.
+- Recorded once. Split into unclaimed gifts and leftover card balances.
 
 **US-25 Unstick gifts.** As operations, I want a list of failed deliveries, with phones masked.

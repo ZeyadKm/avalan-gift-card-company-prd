@@ -10,7 +10,7 @@ Money correctness first, then the consumer loop from paying to spending, then th
 - [x] **Phase 2: Send** - Home, composer, checkout
 - [x] **Phase 3: Land** - Delivery, receiving, tracking, returns
 - [x] **Phase 4: Qattah** - Shared pots
-- [x] **Phase 5: Business** - Batches, approval, invoice
+- [x] **Phase 5: Business** - Batches, approval, receipt
 - [x] **Phase 6: Counterparties** - Till, settlement, operations
 - [x] **Phase 7: Finish** - End-to-end run, accessibility, design review, shareable demo
 
@@ -41,13 +41,13 @@ Plans:
 - [x] 02-01: Order service, home, composer
 
 ### Phase 3: Land
-**Goal**: Every gift ends claimed or returned
+**Goal**: Every gift lands, and ends claimed, returned or expired
 **Depends on**: Phase 2
 **Requirements**: [TRK-01, TRK-02, TRK-03, TRK-04, TRK-05, RCV-01, RCV-02, RCV-03, RCV-04]
 **Success Criteria** (what must be TRUE):
   1. A recipient with no account can reach a usable code
   2. A sender can recover from a wrong number unaided
-  3. A gift left alone for 90 days is refunded
+  3. A gift left alone expires on the date everyone was shown
 **Plans**: 1 plan
 
 Plans:
@@ -71,16 +71,16 @@ Plans:
 **Requirements**: [BIZ-01, BIZ-02, BIZ-03, BIZ-04]
 **Success Criteria** (what must be TRUE):
   1. A maker cannot approve their own batch
-  2. An approved batch yields an invoice whose totals match the ledger
+  2. An approved batch yields a receipt whose total matches the ledger
 **Plans**: 1 plan
 
 Plans:
-- [x] 05-01: Staff auth, batches, invoice
+- [x] 05-01: Staff auth, batches, receipt
 
 ### Phase 6: Counterparties
 **Goal**: Shops can accept gifts and operations can prove the books
 **Depends on**: Phase 3
-**Requirements**: [MER-01, MER-02, OPS-01]
+**Requirements**: [MER-01, MER-02, OPS-01, OPS-02]
 **Success Criteria** (what must be TRUE):
   1. A partial spend leaves the right balance, and a repeat tap changes nothing
   2. The ledger check compares liabilities with live records

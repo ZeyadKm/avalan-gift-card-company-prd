@@ -6,12 +6,12 @@ A Saudi gift service. A sender pays, the recipient opens a note on WhatsApp and 
 
 ## Core Value
 
-A gift that is paid for is either claimed by the recipient or returned to the payer. Never lost.
+A gift that is paid for reaches the person it was made out to, and everyone can see how long it lasts.
 
 ## Business Context
 
-- **Customer**: Senders (free), shops (commission on spend), companies (2% fee)
-- **Revenue model**: Commission recognised at redemption; no breakage on unclaimed gifts
+- **Customer**: Senders, shops and companies, all free
+- **Revenue model**: Balances that expire unspent, 24 months after sending. Nothing else
 - **Success metric**: Share of gifts claimed within 7 days
 - **Strategy notes**: docs/PRD.md
 
@@ -49,7 +49,8 @@ Competitors: YouGotaGift (catalogue breadth, weak after-sale reviews), Resal (co
 | Double-entry ledger from day one | Retro-fitting money correctness is the expensive path | ✓ Good in tests |
 | No recipient account | OTP failure is a known complaint in the category | ✓ Good in tests |
 | Recipient can split across shops | Removes the "wrong shop" problem | ✓ Good in tests |
-| Unclaimed gifts return | Core promise | ✓ Good in tests |
+| Unclaimed gifts return at 90 days | Core promise | Reversed by the owner, 2026-12-25 |
+| No fees; income only from expired balances | Owner's decision | ⚠️ Revisit: SAMA 2.15.6, and no income for 24 months |
 | SQLite with plain SQL | One file, one process; port to Postgres before scale | ⚠️ Revisit |
 | Same Hono app in browser (sql.js) for the demo | A shareable demo that runs the real code | ✓ Good in tests |
 

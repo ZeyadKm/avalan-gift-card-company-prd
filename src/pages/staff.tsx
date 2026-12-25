@@ -36,7 +36,7 @@ export function SignOut() {
   return <button type="button" className="link" onClick={async () => { await api('/logout', {}); go('/partners'); }}>{l('خروج', 'Sign out')}</button>;
 }
 
-interface TillData { shop: string; spent: number; commission: number; vat: number; payable: number; settled: number; recent: { amount: number; at: number }[] }
+interface TillData { shop: string; spent: number; payable: number; settled: number; recent: { amount: number; at: number }[] }
 export function Till() {
   const { l, lang } = useLang(), { shops } = useCatalogue();
   const { data, error, reload } = useLoad<TillData>('/till');
@@ -64,8 +64,6 @@ export function Till() {
       <h2>{l('مستحقاتكم', 'What you are owed')}</h2>
       <table><tbody>
         <tr><th scope="row">{l('صُرف في المتجر', 'Spent in your shop')}</th><td>{sar(data.spent, l)}</td></tr>
-        <tr><th scope="row">{l('عمولة أفالان', 'Avalan commission')}</th><td>{sar(-data.commission, l)}</td></tr>
-        <tr><th scope="row">{l('ضريبة العمولة 15٪', 'VAT on commission, 15%')}</th><td>{sar(-data.vat, l)}</td></tr>
         <tr><th scope="row">{l('حُوّل إليكم', 'Already paid to you')}</th><td>{sar(-data.settled, l)}</td></tr>
         <tr className="sum"><th scope="row">{l('المستحق الآن', 'Owed now')}</th><td>{sar(data.payable, l)}</td></tr>
       </tbody></table>
@@ -74,13 +72,13 @@ export function Till() {
   );
 }
 
-interface OpsData { proof: { ok: boolean; checks: { id: string; ledger: number; records: number }[] }; cash: number; commission: number; fees: number; vat: number; byStatus: Partial<Record<GiftStatus, number>>; refundsQueued: number; stuck: { id: string; name: string; phone: string; amount: number; sendAt: number; kind: string }[]; shops: { id: string; payable: number }[]; audit: { actor: string; action: string; ref: string; at: number }[] }
+interface OpsData { proof: { ok: boolean; checks: { id: string; ledger: number; records: number }[] }; cash: number; income: { gifts: number; cards: number }; byStatus: Partial<Record<GiftStatus, number>>; refundsQueued: number; stuck: { id: string; name: string; phone: string; amount: number; sendAt: number; kind: string }[]; shops: { id: string; payable: number }[]; audit: { actor: string; action: string; ref: string; at: number }[] }
 export function Ops() {
   const { l, lang } = useLang(), { shops } = useCatalogue();
   const { data: d, error, reload } = useLoad<OpsData>('/ops', undefined, 8000);
   const { busy, problem, act } = useAction();
   if (!d) return <Gate error={error} />;
-  const CHECK: Record<string, [string, string]> = { zero_sum: ['مجموع القيود', 'Sum of all entries'], gifts_owed: ['هدايا لم تُستلم', 'Unclaimed gifts'], cards_owed: ['أرصدة البطاقات', 'Card balances'], pots_owed: ['قطّات مفتوحة', 'Open qattahs'], refunds_owed: ['مبالغ في طريقها للرد', 'Refunds on the way'], cash: ['النقد مقابل مزوّد الدفع', 'Cash against the payment provider'], companies: ['أرصدة الشركات', 'Company balances'], shops: ['مستحقات المتاجر', 'Owed to shops'], income: ['العمولات والرسوم', 'Commission and fees'], vat: ['الضريبة', 'VAT'] };
+  const CHECK: Record<string, [string, string]> = { zero_sum: ['مجموع القيود', 'Sum of all entries'], gifts_owed: ['هدايا لم تُستلم', 'Unclaimed gifts'], cards_owed: ['أرصدة البطاقات', 'Card balances'], pots_owed: ['قطّات مفتوحة', 'Open qattahs'], refunds_owed: ['مبالغ في طريقها للرد', 'Refunds on the way'], cash: ['النقد مقابل مزوّد الدفع', 'Cash against the payment provider'], companies: ['أرصدة الشركات', 'Company balances'], shops: ['مستحقات المتاجر', 'Owed to shops'], income: ['المبالغ المنتهية', 'Expired balances'] };
   const ACT: Record<string, [string, string]> = { 'batch.submit': ['جهّز دفعة', 'Prepared a list'], 'batch.approve': ['اعتمد دفعة', 'Approved a list'], 'batch.reject': ['رفض دفعة', 'Rejected a list'], 'shop.settle': ['حوّل لمتجر', 'Paid a shop'], 'balance.topup': ['أضاف رصيداً', 'Added funds'], 'gift.number': ['صحّح رقم هدية', 'Corrected a gift number'], 'gift.resend': ['أعاد إرسال هدية', 'Sent a gift again'], 'gift.cancel': ['استرجع هدية', 'Took a gift back'] };
   return (
     <section className="page">
@@ -96,8 +94,8 @@ export function Ops() {
       <div className="cols">
         <div><h2>{l('الهدايا', 'Gifts')}</h2><table><tbody>{(Object.keys(STATUS) as GiftStatus[]).map((k) => <tr key={k}><th scope="row">{l(...STATUS[k])}</th><td>{d.byStatus[k] ?? 0}</td></tr>)}</tbody></table></div>
         <div><h2>{l('الدخل', 'Income')}</h2><table><tbody>
-          <tr><th scope="row">{l('عمولات', 'Commission')}</th><td>{sar(d.commission, l)}</td></tr><tr><th scope="row">{l('رسوم الشركات', 'Company fees')}</th><td>{sar(d.fees, l)}</td></tr>
-          <tr><th scope="row">{l('ضريبة مستحقة', 'VAT payable')}</th><td>{sar(d.vat, l)}</td></tr><tr><th scope="row">{l('النقد', 'Cash held')}</th><td>{sar(d.cash, l)}</td></tr>
+          <tr><th scope="row">{l('هدايا انتهت ولم تُستلم', 'Gifts that expired unclaimed')}</th><td>{sar(d.income.gifts, l)}</td></tr><tr><th scope="row">{l('بقايا بطاقات انتهت', 'Balances left on expired cards')}</th><td>{sar(d.income.cards, l)}</td></tr>
+          <tr><th scope="row">{l('النقد', 'Cash held')}</th><td>{sar(d.cash, l)}</td></tr>
         </tbody></table></div>
       </div>
       {d.audit.length > 0 && <><h2>{l('سجل الإجراءات', 'Audit log')}</h2><div className="scroll"><table><tbody>{d.audit.map((a, i) => <tr key={i}><th scope="row">{l(...(ACT[a.action] ?? [a.action, a.action]))}</th><td dir="ltr">{a.actor}</td><td>{moment(a.at, lang)}</td></tr>)}</tbody></table></div></>}

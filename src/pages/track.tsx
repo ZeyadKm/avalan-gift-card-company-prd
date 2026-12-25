@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { type GiftStatus, type Occasion, epochToRiyadh, localPhone } from '../../shared/rules.ts';
-import { OCC, api, day, explain, giftCount, manageHeader, moment, sar, script, stamp, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
+import { OCC, api, explain, giftCount, longDay, manageHeader, moment, sar, script, stamp, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
 import { CustodyLine, Note, inkFor } from '../note.tsx';
 import { Field, Loading, PhoneField, Problem } from '../ui.tsx';
 
-interface G { id: string; name: string; phone: string | null; last4: string | null; amount: number; merchantId: string | null; occasion: Occasion; message: string; status: GiftStatus; sendAt: number; returnsAt: number; thanks: string | null; events: { type: string; detail: string | null; at: number }[] }
+interface G { id: string; name: string; phone: string | null; last4: string | null; amount: number; merchantId: string | null; occasion: Occasion; message: string; status: GiftStatus; sendAt: number; expiresAt: number; thanks: string | null; events: { type: string; detail: string | null; at: number }[] }
 interface T { kind: string; payerName: string; total: number; createdAt: number; canManage: boolean; gifts: G[] }
 
 export function Track({ token }: { token: string }) {
@@ -32,8 +32,8 @@ function Gift({ g, token, canManage, reload }: { g: G; token: string; canManage:
   const { busy, problem, act } = useAction();
   const call = (path: string, body: unknown, ok: string) => act(async () => { await api(`/orders/${token}/gifts/${g.id}/${path}`, body, manageHeader(token)); setOpen(''); setSaid(ok); await reload(); });
   const last = (type: string) => { const e = g.events.findLast((x) => x.type === type); return e ? stamp(e.at, lang) : undefined; };
-  const reached: Record<GiftStatus, number> = { scheduled: -1, failed: 0, sent: 0, delivered: 1, opened: 2, claimed: 3, returned: -1 };
-  const live = g.status !== 'claimed' && g.status !== 'returned';
+  const reached: Record<GiftStatus, number> = { scheduled: -1, failed: 0, sent: 0, delivered: 1, opened: 2, claimed: 3, returned: -1, expired: -1 };
+  const live = !['claimed', 'returned', 'expired'].includes(g.status);
   const sms = g.events.findLast((e) => e.type === 'delivered')?.detail === 'sms';
   const line: Record<GiftStatus, string> = {
     scheduled: l(`تنطلق ${moment(g.sendAt, lang)} بتوقيت الرياض.`, `Leaves ${moment(g.sendAt, lang)}, Riyadh time.`),
@@ -42,15 +42,16 @@ function Gift({ g, token, canManage, reload }: { g: G; token: string; canManage:
     failed: l('لم نتمكن من توصيلها على واتساب ولا برسالة نصية. غالباً الرقم فيه خطأ.', 'We could not reach this number by WhatsApp or SMS. It is probably mistyped.'),
     opened: l('فُتحت، ولم يُختر المتجر بعد.', 'Opened. They have not chosen a shop yet.'),
     claimed: l('استلموها واختاروا متجرهم.', 'Claimed. They have chosen where to spend it.'),
-    returned: g.events.some((e) => e.detail === 'unclaimed') ? l('لم تُستلم خلال 90 يوماً، فأعدنا المبلغ كاملاً.', 'Not claimed in 90 days, so we returned the full amount.') : l('أُلغيت وأعدنا المبلغ كاملاً.', 'Cancelled, and the full amount returned.'),
+    returned: l('أُلغيت وأعدنا المبلغ كاملاً.', 'Cancelled, and the full amount returned.'),
+    expired: l(`انتهت في ${longDay(g.expiresAt, lang)} ولم يُختر متجر.`, `Expired on ${longDay(g.expiresAt, lang)} without a shop being chosen.`),
   };
   return (
     <article className="gift" data-ink={inkFor(g.amount)} data-status={g.status}>
       <Note name={g.name} amount={g.amount} foot={l(OCC[g.occasion].ar, OCC[g.occasion].en)} />
       <div>
       <header><h2 lang={script(g.name)}>{g.name}</h2><b className="money">{sar(g.amount, l)}</b><span>{l(OCC[g.occasion].ar, OCC[g.occasion].en)}{g.phone && <>{l('،', ',')} <bdi dir="ltr">{localPhone(g.phone)}</bdi></>}</span></header>
-      {g.status !== 'returned' && <CustodyLine at={reached[g.status]} stopped={g.status === 'failed'} stops={[{ label: l('انطلقت', 'Sent'), when: last('sent') }, { label: l('وصلت', 'Delivered'), when: last('delivered') }, { label: l('فُتحت', 'Opened'), when: last('opened') }, { label: l('اختاروا', 'Chosen'), when: last('claimed') }]} />}
-      <p className="status" role="status">{line[g.status]} {live && g.status !== 'scheduled' && l(`إن لم تُستلم عادت إليك في ${day(g.returnsAt, lang)}.`, `If unclaimed, it returns to you on ${day(g.returnsAt, lang)}.`)}</p>
+      {g.status !== 'returned' && g.status !== 'expired' && <CustodyLine at={reached[g.status]} stopped={g.status === 'failed'} stops={[{ label: l('انطلقت', 'Sent'), when: last('sent') }, { label: l('وصلت', 'Delivered'), when: last('delivered') }, { label: l('فُتحت', 'Opened'), when: last('opened') }, { label: l('اختاروا', 'Chosen'), when: last('claimed') }]} />}
+      <p className="status" role="status">{line[g.status]} {(live || g.status === 'claimed') && l(`صالحة حتى ${longDay(g.expiresAt, lang)}.`, `Good until ${longDay(g.expiresAt, lang)}.`)}</p>
       {g.thanks && <blockquote dir="auto">{g.thanks}<cite>{g.name}</cite></blockquote>}
       {canManage && live && (
         <div className="actions">

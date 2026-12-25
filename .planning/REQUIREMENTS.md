@@ -1,7 +1,7 @@
 # Requirements: Avalan
 
 **Defined:** 2026-12-25
-**Core Value:** A paid gift is either claimed or returned. Never lost.
+**Core Value:** A paid gift reaches the person it was made out to, and everyone can see how long it lasts.
 
 ## v1 Requirements
 
@@ -24,7 +24,7 @@
 - [x] **TRK-01**: Sender sees the status of each gift (US-06)
 - [x] **TRK-02**: Sender can change number, reschedule, resend (US-07)
 - [x] **TRK-03**: Sender can cancel for a full refund until claimed (US-08)
-- [x] **TRK-04**: Unclaimed gifts trigger reminders, then return at day 90 (US-09)
+- [x] **TRK-04**: Unclaimed gifts trigger reminders, then expire 24 months after sending (US-09)
 - [x] **TRK-05**: Sender can sign in by phone to see past gifts (US-10)
 
 ### Receive
@@ -44,13 +44,14 @@
 
 - [x] **BIZ-01**: Maker imports a CSV with row-level errors (US-18)
 - [x] **BIZ-02**: A different person approves; balance is enforced (US-19)
-- [x] **BIZ-03**: Tax invoice with ZATCA QR payload (US-20)
+- [x] **BIZ-03**: Receipt for face value, no fees (US-20)
 - [x] **BIZ-04**: Batch report; returns credit the company (US-21)
 
 ### Shops and Operations
 
 - [x] **MER-01**: Cashier checks and redeems, in part or full (US-22)
 - [x] **MER-02**: Shop sees what it is owed (US-23)
+- [x] **OPS-02**: Expired balances are recorded as income, once (US-26)
 - [x] **OPS-01**: Operations sees ledger proof, stuck gifts, settlement and audit log (US-24, US-25)
 
 ## v2 Requirements
@@ -58,6 +59,7 @@
 - **PAY-01**: Live payment provider with webhooks and refunds
 - **MSG-01**: Live WhatsApp templates and SMS sender ID
 - **REG-01**: Issuing structure approved; ZATCA clearance; PDPL programme
+- **EXP-01**: Honour a request for an expired balance (SAMA 2.15.6)
 - **RSK-01**: Velocity limits and fraud screening
 - **API-01**: Business API and HR system connectors
 - **CRD-01**: Refund or reclaim of a claimed card's balance
@@ -101,8 +103,9 @@
 | MER-01 | Phase 6 | Complete |
 | MER-02 | Phase 6 | Complete |
 | OPS-01 | Phase 6 | Complete |
+| OPS-02 | Phase 6 | Complete |
 
-**Coverage:** v1 requirements: 27 total, 27 mapped, 0 unmapped
+**Coverage:** v1 requirements: 28 total, 28 mapped, 0 unmapped
 
 ---
 *Last updated: 2026-12-25 after v1 verification. "Complete" means verified by tests against sandbox providers, not with real users or money.*
