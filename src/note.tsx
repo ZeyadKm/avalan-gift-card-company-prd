@@ -2,8 +2,8 @@ import { type CSSProperties, memo, type ReactNode, useMemo } from 'react';
 import { figure, script, useLang } from './lib.tsx';
 
 /** Denomination sets the ink, as it does on real notes. */
-export type Ink = 'teal' | 'madder' | 'cobalt' | 'violet' | 'umber';
-export const inkFor = (h: number): Ink => (h < 100_00 ? 'teal' : h < 250_00 ? 'madder' : h < 500_00 ? 'cobalt' : h < 1000_00 ? 'violet' : 'umber');
+export type Ink = 'green' | 'yellow' | 'blue' | 'purple' | 'pink';
+export const inkFor = (h: number): Ink => (h < 100_00 ? 'green' : h < 250_00 ? 'yellow' : h < 500_00 ? 'blue' : h < 1000_00 ? 'purple' : 'pink');
 
 function dice(seed: string) {
   let h = 2166136261;
@@ -73,7 +73,7 @@ export function Note({ name, amount, label, foot, children, className = '', seal
       <div className="note-seal">
         <Rosette name={name} />
         <div className="note-figure">
-          {sealed || amount === null ? <span className="note-closed">{l('هدية', 'Gift')}</span> : <><b>{figure(amount)}</b><span>{l('ريال', 'riyals')}</span></>}
+          {sealed || amount === null ? <span className="note-closed">{l('هدية', 'Gift')}</span> : <><b data-long={figure(amount).length > 4 || undefined}>{figure(amount)}</b><span>{l('ريال', 'riyals')}</span></>}
         </div>
       </div>
       <div className="note-body">

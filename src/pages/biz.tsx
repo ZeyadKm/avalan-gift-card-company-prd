@@ -20,7 +20,7 @@ export function Biz() {
   if (!data) return <Gate error={error} />;
   const approver = me?.staff?.role === 'approver';
   return (
-    <section className="page" data-ink="violet">
+    <section className="page" data-ink="purple">
       <div className="bar"><h1>{l(data.org.ar, data.org.en)}</h1><SignOut /></div>
       <div className="balance"><p>{l('الرصيد', 'Balance')} <b>{sar(data.balance, l)}</b></p>
         <div className="actions">{!making && <button type="button" className="btn" onClick={() => setMaking(true)}>{l('قائمة جديدة', 'New list')}</button>}{approver && sandbox && <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => act(async () => { await api('/sandbox/topup', { amount: 10_000_00 }); await reload(); })}>{l('أضف 10,000 (تجريبي)', 'Add 10,000 (sandbox)')}</button>}</div></div>
@@ -89,7 +89,7 @@ export function BizBatch({ id }: { id: string }) {
   const decide = (approve: boolean) => act(async () => { await api(`/biz/batches/${id}/decide`, { approve }); await reload(); });
   const approver = me?.staff?.role === 'approver', v = b.receipt, failed = b.people.filter((p) => p.status === 'failed').length;
   return (
-    <section className="page" data-ink="violet">
+    <section className="page" data-ink="purple">
       <p><Link href="/business">{l('كل القوائم', 'All lists')}</Link></p>
       <h1 dir="auto" lang={script(b.title)}>{b.title}</h1>
       <p className="lede">{l(...BATCH[b.status])}. {`${people(b.people.length, l)}${l('،', ',')} ${fullDay(b.sendAt, lang)}.`}</p>

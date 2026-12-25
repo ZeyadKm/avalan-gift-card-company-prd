@@ -21,3 +21,7 @@ Scope: public pages. Mode: Persuade (home), Operate (everything after). Audience
 Challengers: provenance ribbon, declined; its discipline kept: one unbroken custody line, used for gift tracking. Raku, VU meters, ink basin, Merz collage and broadcast signal, declined: none is something this audience associates with giving, and each hides the action.
 
 Unattended: the user delegated decisions, so the roll was built without a decision page. No image generation, so code-led.
+
+## Owner's revision, 25 December 2026
+
+Palette changed at the owner's request to learn from Headspace: flat yellow, green, blue, purple and pink fields on white, charcoal text. It replaces the earlier banknote inks and tinted page ground. Everything else in this contract stands.

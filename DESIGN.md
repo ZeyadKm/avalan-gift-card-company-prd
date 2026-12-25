@@ -2,26 +2,30 @@
 name: Avalan
 description: Every gift is a freshly engraved note made out to one person
 colors:
-  madder-ink: "#a8174f"
-  madder-deep: "#5a0a2b"
-  madder-paper: "#fbe9ef"
-  teal-ink: "#0a6a60"
-  teal-deep: "#04413b"
-  teal-paper: "#e1f3ee"
-  cobalt-ink: "#1c4bb0"
-  cobalt-deep: "#0e2a69"
-  cobalt-paper: "#e5ecfc"
-  violet-ink: "#5b2f9d"
-  violet-deep: "#321662"
-  violet-paper: "#eee7fa"
-  umber-ink: "#8b420c"
-  umber-deep: "#4c2404"
-  umber-paper: "#f9e8dc"
-  saffron: "#f5b82e"
-  saffron-text: "#2a1a00"
-  text: "#191b2a"
-  text-soft: "#4d5268"
-  stop: "#ad1f1f"
+  yellow-field: "#ffce00"
+  yellow-ink: "#c04400"
+  yellow-deep: "#2d2c2b"
+  yellow-paper: "#fff3c4"
+  green-field: "#02873e"
+  green-ink: "#02733a"
+  green-deep: "#06401f"
+  green-paper: "#def5e4"
+  blue-field: "#0061ef"
+  blue-ink: "#0058d8"
+  blue-deep: "#0a2a6b"
+  blue-paper: "#e1eeff"
+  purple-field: "#3b197f"
+  purple-ink: "#5431a5"
+  purple-deep: "#2b1160"
+  purple-paper: "#eee6fd"
+  pink-field: "#ffa1cc"
+  pink-ink: "#b01c66"
+  pink-deep: "#560b31"
+  pink-paper: "#ffe6f1"
+  charcoal: "#2d2c2b"
+  text-soft: "#605c59"
+  cream: "#f9f4f2"
+  stop: "#c1121f"
 typography:
   display:
     fontFamily: "Avalan Display, serif"
@@ -51,21 +55,19 @@ spacing:
   page-bottom: "88px"
 components:
   button-primary:
-    backgroundColor: "{colors.madder-ink}"
+    backgroundColor: "{colors.charcoal}"
     textColor: "#ffffff"
     rounded: "{rounded.control}"
     padding: "8px 22px"
     height: "48px"
-  button-primary-hover:
-    backgroundColor: "{colors.madder-deep}"
   button-go:
-    backgroundColor: "{colors.saffron}"
-    textColor: "{colors.saffron-text}"
+    backgroundColor: "{colors.yellow-field}"
+    textColor: "{colors.charcoal}"
     rounded: "{rounded.control}"
     height: "56px"
   field:
     backgroundColor: "#ffffff"
-    textColor: "{colors.text}"
+    textColor: "{colors.charcoal}"
     rounded: "{rounded.control}"
     padding: "9px 13px"
     height: "48px"
@@ -78,37 +80,39 @@ components:
 
 Before Eid, people queue at the bank for new notes because an old one is not a gift. Avalan is that crisp note, made out to one person. Its material is intaglio line work: rosettes and wave bands calculated from the recipient's name, so nobody else's note looks the same.
 
-The person's name is always the largest thing on the note. Shops appear as words, never as a wall of logos. Colour comes from the amount, as it does on real money, and everything on the page takes its tint from it.
+The person's name is always the largest thing on the note. Shops appear as words, never as a wall of logos. Colour comes from the amount, as it does on real money, and the page takes its one bright field from it.
 
-This language was chosen by the builder while the owner was away. It has not yet been confirmed by the owner.
+The owner asked for the palette to learn from Headspace: flat, saturated fields on white and warm cream, with charcoal text. The colours were measured on headspace.com on 25 December 2026. Only the colour is borrowed. The engraving, lettering, layout and note are Avalan's own, and no Headspace characters, curves or illustration style are used.
 
 **Key Characteristics:**
 - One full field of ink, one note nearly as wide as the page
 - Line work that is computed, never imitated texture
 - Arabic leads; English is set with equal care
-- Saffron is reserved for the next step
+- One bright field at a time, on white
 
 ## Colors
-Five banknote inks, each with a deep shade for text and a pale paper, plus saffron.
+Five flat, cheerful fields on white, held together by charcoal.
 
 ### Primary
-- **Madder** (#a8174f): the default ink, SAR 100 to 249.
-- **Teal** (#0a6a60): under SAR 100. Also marks success at the till and in operations.
-- **Cobalt** (#1c4bb0): SAR 250 to 499.
-- **Violet** (#5b2f9d): SAR 500 to 999, and company pages.
-- **Umber** (#8b420c): SAR 1,000 and above.
+Each amount has a **field** (the bright area), an **ink** (line work and links on white) and a **paper** (the note).
 
-### Secondary
-- **Saffron** (#f5b82e): the main action on an ink field, and the selected denomination.
+- **Yellow** (#ffce00, ink #c04400): the default, SAR 100 to 249, and the sealed gift.
+- **Green** (#02873e, ink #02733a): under SAR 100. Also marks success at the till and in operations.
+- **Blue** (#0061ef, ink #0058d8): SAR 250 to 499.
+- **Purple** (#3b197f, ink #5431a5): SAR 500 to 999, and company pages.
+- **Pink** (#ffa1cc, ink #b01c66): SAR 1,000 and above, and qattah on the home page.
 
 ### Neutral
-- **Text** (#191b2a) and **Soft text** (#4d5268).
-- **Stop** (#ad1f1f): errors, failed delivery and taking money back.
+- **Charcoal** (#2d2c2b): text, and buttons on yellow and pink pages. **Soft text** (#605c59).
+- **White**: the page. **Cream** (#f9f4f2): footer and the shops section.
+- **Stop** (#c1121f): errors, failed delivery and taking money back.
 
 ### Named Rules
-**The Denomination Rule.** The amount chooses the ink. Set `data-ink`; never pick a tint by hand.
+**The Denomination Rule.** The amount chooses the colour. Set `data-ink`; never pick one by hand.
 
-**The Same Paper Rule.** The page is a paler sheet of the note's own paper: 42% paper mixed into white. No neutral grey or cream page.
+**The One Field Rule.** A screen shows one bright field at a time, flat, next to white. Colour is not washed over the whole page.
+
+**The Dark on Light Rule.** Yellow and pink always carry charcoal text and a charcoal button. Green, blue and purple carry white text and a yellow button.
 
 ## Typography
 **Display Font:** Avalan Display, which is Aref Ruqaa Bold for Arabic and Rakkas for Latin and figures. **Body Font:** Readex Pro, one family for both scripts.
@@ -144,7 +148,7 @@ The signature. A wave field, an engraved band top and bottom, the recipient's ro
 Four stops on one interleaved line: sent, delivered, opened, shop chosen. Ink fills it as the gift travels. A failed delivery turns it to Stop.
 
 ### Buttons
-Filled in the current ink; saffron for the one main action on an ink field; quiet outlined buttons for the rest. At least 44px tall. Hover deepens the fill. Focus is a 3px ring, 3px clear.
+On white: charcoal on yellow and pink pages, the ink elsewhere. On a bright field: charcoal or yellow, whichever stands out. Quiet outlined buttons for the rest. At least 44px tall. Hover deepens the fill. Focus is a 3px ring, 3px clear.
 
 ### Fields
 White, 1.5px border, label always visible. An error thickens the border in Stop and says what to do beneath.
@@ -162,4 +166,5 @@ Paper gradient, engraved band, the shop's rosette behind but never under the cod
 - **Don't** imitate real Saudi notes, emblems or portraits.
 - **Don't** build a grid of shop logos or a floating plastic card.
 - **Don't** run line work behind codes or body text.
-- **Don't** use saffron for anything but the next step or the current choice.
+- **Don't** put white text on yellow or pink.
+- **Don't** borrow Headspace's characters, curved edges or illustration.

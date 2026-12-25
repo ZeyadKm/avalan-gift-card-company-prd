@@ -47,7 +47,7 @@ export function Home() {
         <p className="follow-end">{l('أمامهم سنتان لصرفها، والتاريخ واضح لك ولهم. ما لم يُصرف قبله ينتهي.', 'They have two years to spend it, and you both see the date. Anything unspent by then expires.')}</p>
       </section>
 
-      <section className="pot-band" data-ink="cobalt">
+      <section className="pot-band" data-ink="pink">
         <div className="pot-names" aria-hidden="true">
           {(lang === 'ar' ? ['هند', 'أبو سعود', 'سارة', 'ماجد', 'أم خالد', 'ريان'] : ['Hind', 'Abu Saud', 'Sara', 'Majed', 'Um Khalid', 'Rayan']).map((n, i) => <span key={n} style={{ '--i': i } as CSSProperties}><Rosette name={n} /><b>{n}</b></span>)}
         </div>
@@ -79,7 +79,7 @@ export function Home() {
         <ul>{shops.map((s) => <li key={s.id}><b>{l(s.ar, s.en)}</b><span>{l(...CAT[s.category]!)}{l('،', ',')} {l(`من ${figure(s.min)} ر.س`, `from ${sar(s.min, l)}`)}</span></li>)}</ul>
       </section>
 
-      <section className="firms" data-ink="violet">
+      <section className="firms" data-ink="purple">
         <div>
         <h2>{l('لفريقك كله، بملف واحد', 'For the whole team, from one file')}</h2>
         <p>{l('ارفع قائمة الأسماء. نوضّح لك الصف الذي فيه خطأ قبل الدفع، ويعتمدها شخص ثانٍ، وتستلم إيصالاً. تدفع قيمة الهدايا فقط، بلا رسوم.', 'Upload a list of names. We point to any row with a mistake before you pay, a second person approves it, and you get a receipt. You pay the value of the gifts and nothing on top.')}</p>

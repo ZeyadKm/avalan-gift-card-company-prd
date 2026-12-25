@@ -22,7 +22,7 @@ export function Receive({ token }: { token: string }) {
   if (data.expired) return <section className="page narrow"><h1>{l('انتهت صلاحية هذه الهدية', 'This gift has expired')}</h1><p>{l(`أرسلها لك ${data.sender} وانتهت مدتها قبل اختيار متجر.`, `${data.sender} sent it to you, and its date passed before a shop was chosen.`)}</p></section>;
 
   if (!data.gift) return (
-    <section className="sealed" data-ink="madder">
+    <section className="sealed" data-ink="yellow">
       <Rosette name={data.name} className="hero-rosette" />
       <h1>{l(`${data.name}، وصلتك هدية من ${from}`, `${data.name}, ${from} sent you a gift`)}</h1>
       <Note name={data.name} amount={null} sealed foot={l(OCC[data.occasion].ar, OCC[data.occasion].en)} />

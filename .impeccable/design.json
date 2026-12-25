@@ -4,304 +4,364 @@
   "title": "Design System: Avalan",
   "extensions": {
     "colorMeta": {
-      "madder-ink": {
+      "yellow-field": {
         "role": "primary",
-        "displayName": "Madder Ink",
-        "canonical": "#a8174f",
+        "displayName": "Yellow Field",
+        "canonical": "#ffce00",
         "tonalRamp": [
-          "#3c1021",
-          "#771038",
-          "#aa1750",
-          "#dd1e68",
-          "#e74f8a",
-          "#ee82ac",
-          "#f5b5ce",
-          "#faebf1"
+          "#43380a",
+          "#876d00",
+          "#c19c00",
+          "#fbcb00",
+          "#ffd837",
+          "#ffe471",
+          "#ffefab",
+          "#fcf8e9"
         ]
       },
-      "madder-deep": {
-        "role": "neutral",
-        "displayName": "Madder Deep",
-        "canonical": "#5a0a2b",
-        "tonalRamp": [
-          "#3d0f22",
-          "#790d3a",
-          "#ae1353",
-          "#e2196c",
-          "#eb4b8d",
-          "#f17fae",
-          "#f7b4cf",
-          "#faebf1"
-        ]
-      },
-      "madder-paper": {
-        "role": "neutral",
-        "displayName": "Madder Paper",
-        "canonical": "#fbe9ef",
-        "tonalRamp": [
-          "#3a1220",
-          "#721534",
-          "#a31e4a",
-          "#d52761",
-          "#e05584",
-          "#e987a8",
-          "#f2b8cb",
-          "#f9ecf0"
-        ]
-      },
-      "teal-ink": {
+      "yellow-ink": {
         "role": "primary",
-        "displayName": "Teal Ink",
-        "canonical": "#0a6a60",
+        "displayName": "Yellow Ink",
+        "canonical": "#c04400",
         "tonalRamp": [
-          "#0f3e39",
-          "#0c7b70",
-          "#11b0a0",
-          "#16e6d0",
-          "#48eedc",
-          "#7df3e7",
-          "#b2f8f1",
-          "#eafaf9"
+          "#431e0a",
+          "#873000",
+          "#c14400",
+          "#fb5900",
+          "#ff7e37",
+          "#ffa371",
+          "#ffc9ab",
+          "#fcefe9"
         ]
       },
-      "teal-deep": {
-        "role": "neutral",
-        "displayName": "Teal Deep",
-        "canonical": "#04413b",
-        "tonalRamp": [
-          "#0d403b",
-          "#087f73",
-          "#0bb6a5",
-          "#0fedd7",
-          "#42f3e2",
-          "#79f7ea",
-          "#b0faf3",
-          "#eafbf9"
-        ]
-      },
-      "teal-paper": {
-        "role": "neutral",
-        "displayName": "Teal Paper",
-        "canonical": "#e1f3ee",
-        "tonalRamp": [
-          "#1a332c",
-          "#276050",
-          "#378a73",
-          "#48b496",
-          "#70c6ae",
-          "#9ad6c5",
-          "#c3e7dd",
-          "#eef6f4"
-        ]
-      },
-      "cobalt-ink": {
+      "yellow-deep": {
         "role": "primary",
-        "displayName": "Cobalt Ink",
-        "canonical": "#1c4bb0",
+        "displayName": "Yellow Deep",
+        "canonical": "#2d2c2b",
         "tonalRamp": [
-          "#111f3b",
-          "#133274",
-          "#1b47a7",
-          "#235cd9",
-          "#5280e3",
-          "#84a5eb",
-          "#b7caf4",
-          "#ebf0f9"
+          "#272626",
+          "#454342",
+          "#63615e",
+          "#817e7b",
+          "#9d9b99",
+          "#bab8b6",
+          "#d6d5d4",
+          "#f2f2f2"
         ]
       },
-      "cobalt-deep": {
-        "role": "neutral",
-        "displayName": "Cobalt Deep",
-        "canonical": "#0e2a69",
-        "tonalRamp": [
-          "#101e3c",
-          "#103077",
-          "#1744aa",
-          "#1e59de",
-          "#4e7de7",
-          "#82a3ee",
-          "#b5c9f5",
-          "#ebeffa"
-        ]
-      },
-      "cobalt-paper": {
-        "role": "neutral",
-        "displayName": "Cobalt Paper",
-        "canonical": "#e5ecfc",
-        "tonalRamp": [
-          "#0f1d3d",
-          "#0e2e79",
-          "#1443ad",
-          "#1a57e1",
-          "#4b7cea",
-          "#80a2f0",
-          "#b4c8f6",
-          "#ebeffa"
-        ]
-      },
-      "violet-ink": {
+      "yellow-paper": {
         "role": "primary",
-        "displayName": "Violet Ink",
-        "canonical": "#5b2f9d",
+        "displayName": "Yellow Paper",
+        "canonical": "#fff3c4",
         "tonalRamp": [
-          "#231736",
-          "#3c1f68",
-          "#562c95",
-          "#703ac1",
-          "#9065d1",
-          "#b092de",
-          "#d1bfec",
-          "#f1edf7"
+          "#43370a",
+          "#876b00",
+          "#c19a00",
+          "#fbc800",
+          "#ffd637",
+          "#ffe271",
+          "#ffeeab",
+          "#fcf8e9"
         ]
       },
-      "violet-deep": {
-        "role": "neutral",
-        "displayName": "Violet Deep",
-        "canonical": "#321662",
-        "tonalRamp": [
-          "#211438",
-          "#38196e",
-          "#50239e",
-          "#692ecd",
-          "#8a5bda",
-          "#ac8be5",
-          "#cebbf0",
-          "#f1ecf8"
-        ]
-      },
-      "violet-paper": {
-        "role": "neutral",
-        "displayName": "Violet Paper",
-        "canonical": "#eee7fa",
-        "tonalRamp": [
-          "#211339",
-          "#381770",
-          "#5021a0",
-          "#682bd0",
-          "#8a59dc",
-          "#ac89e7",
-          "#cebaf1",
-          "#f1ecf9"
-        ]
-      },
-      "umber-ink": {
+      "green-field": {
         "role": "primary",
-        "displayName": "Umber Ink",
-        "canonical": "#8b420c",
+        "displayName": "Green Field",
+        "canonical": "#02873e",
         "tonalRamp": [
-          "#3e230e",
-          "#7c3b0b",
-          "#b2540f",
-          "#e76e14",
-          "#ef8e47",
-          "#f4af7c",
-          "#f8d0b2",
-          "#faf1ea"
+          "#0a4224",
+          "#02853d",
+          "#03be57",
+          "#04f872",
+          "#3afc91",
+          "#73fdb1",
+          "#acfed1",
+          "#e9fcf1"
         ]
       },
-      "umber-deep": {
+      "green-ink": {
+        "role": "primary",
+        "displayName": "Green Ink",
+        "canonical": "#02733a",
+        "tonalRamp": [
+          "#0b4226",
+          "#028443",
+          "#03be60",
+          "#04f77d",
+          "#3afc9a",
+          "#73fdb7",
+          "#adfed5",
+          "#e9fbf2"
+        ]
+      },
+      "green-deep": {
+        "role": "primary",
+        "displayName": "Green Deep",
+        "canonical": "#06401f",
+        "tonalRamp": [
+          "#0e3e23",
+          "#0c7b3c",
+          "#11b156",
+          "#16e66f",
+          "#48ee8f",
+          "#7df3b0",
+          "#b2f8d0",
+          "#eafaf1"
+        ]
+      },
+      "green-paper": {
+        "role": "primary",
+        "displayName": "Green Paper",
+        "canonical": "#def5e4",
+        "tonalRamp": [
+          "#17361f",
+          "#1f6732",
+          "#2d9448",
+          "#3ac15e",
+          "#65d081",
+          "#92dea6",
+          "#bfecca",
+          "#edf7f0"
+        ]
+      },
+      "blue-field": {
+        "role": "primary",
+        "displayName": "Blue Field",
+        "canonical": "#0061ef",
+        "tonalRamp": [
+          "#0a2143",
+          "#003787",
+          "#004ec1",
+          "#0066fb",
+          "#3788ff",
+          "#71abff",
+          "#abcdff",
+          "#e9f0fc"
+        ]
+      },
+      "blue-ink": {
+        "role": "primary",
+        "displayName": "Blue Ink",
+        "canonical": "#0058d8",
+        "tonalRamp": [
+          "#0a2143",
+          "#003787",
+          "#004fc1",
+          "#0066fb",
+          "#3788ff",
+          "#71abff",
+          "#abcdff",
+          "#e9f0fc"
+        ]
+      },
+      "blue-deep": {
+        "role": "primary",
+        "displayName": "Blue Deep",
+        "canonical": "#0a2a6b",
+        "tonalRamp": [
+          "#0e1e3e",
+          "#0c307b",
+          "#1145b1",
+          "#155ae6",
+          "#487fee",
+          "#7da4f3",
+          "#b2c9f8",
+          "#eaf0fa"
+        ]
+      },
+      "blue-paper": {
+        "role": "primary",
+        "displayName": "Blue Paper",
+        "canonical": "#e1eeff",
+        "tonalRamp": [
+          "#0a2243",
+          "#003a87",
+          "#0054c1",
+          "#006dfb",
+          "#378dff",
+          "#71aeff",
+          "#abd0ff",
+          "#e9f1fc"
+        ]
+      },
+      "purple-field": {
+        "role": "primary",
+        "displayName": "Purple Field",
+        "canonical": "#3b197f",
+        "tonalRamp": [
+          "#20133a",
+          "#341671",
+          "#4b20a1",
+          "#6229d2",
+          "#8458de",
+          "#a888e8",
+          "#ccb9f1",
+          "#f0ecf9"
+        ]
+      },
+      "purple-ink": {
+        "role": "primary",
+        "displayName": "Purple Ink",
+        "canonical": "#5431a5",
+        "tonalRamp": [
+          "#201736",
+          "#351f68",
+          "#4c2c95",
+          "#633ac2",
+          "#8565d1",
+          "#a991de",
+          "#ccbeec",
+          "#f0edf7"
+        ]
+      },
+      "purple-deep": {
+        "role": "primary",
+        "displayName": "Purple Deep",
+        "canonical": "#2b1160",
+        "tonalRamp": [
+          "#1f123a",
+          "#331473",
+          "#491da4",
+          "#6026d6",
+          "#8355e1",
+          "#a786ea",
+          "#cbb8f2",
+          "#f0ecf9"
+        ]
+      },
+      "purple-paper": {
+        "role": "primary",
+        "displayName": "Purple Paper",
+        "canonical": "#eee6fd",
+        "tonalRamp": [
+          "#1f0e3f",
+          "#320a7d",
+          "#480eb3",
+          "#5d13e9",
+          "#8145f0",
+          "#a67bf4",
+          "#cab1f9",
+          "#f0eafa"
+        ]
+      },
+      "pink-field": {
+        "role": "primary",
+        "displayName": "Pink Field",
+        "canonical": "#ffa1cc",
+        "tonalRamp": [
+          "#430a24",
+          "#87003e",
+          "#c10058",
+          "#fb0073",
+          "#ff3792",
+          "#ff71b2",
+          "#ffabd2",
+          "#fce9f1"
+        ]
+      },
+      "pink-ink": {
+        "role": "primary",
+        "displayName": "Pink Ink",
+        "canonical": "#b01c66",
+        "tonalRamp": [
+          "#3b1126",
+          "#741343",
+          "#a71b61",
+          "#d9237e",
+          "#e3529b",
+          "#eb84b8",
+          "#f4b7d5",
+          "#f9ebf2"
+        ]
+      },
+      "pink-deep": {
+        "role": "primary",
+        "displayName": "Pink Deep",
+        "canonical": "#560b31",
+        "tonalRamp": [
+          "#3c1027",
+          "#780f44",
+          "#ab1662",
+          "#df1d7f",
+          "#e84d9c",
+          "#ef81b9",
+          "#f5b5d6",
+          "#faebf2"
+        ]
+      },
+      "pink-paper": {
+        "role": "primary",
+        "displayName": "Pink Paper",
+        "canonical": "#ffe6f1",
+        "tonalRamp": [
+          "#430a23",
+          "#87003b",
+          "#c10055",
+          "#fb006f",
+          "#ff378f",
+          "#ff71af",
+          "#ffabd0",
+          "#fce9f1"
+        ]
+      },
+      "charcoal": {
         "role": "neutral",
-        "displayName": "Umber Deep",
-        "canonical": "#4c2404",
+        "displayName": "Charcoal",
+        "canonical": "#2d2c2b",
         "tonalRamp": [
-          "#40230c",
-          "#803d07",
-          "#b7570a",
-          "#ef710d",
-          "#f59141",
-          "#f8b178",
-          "#fbd1af",
-          "#fbf1ea"
-        ]
-      },
-      "umber-paper": {
-        "role": "neutral",
-        "displayName": "Umber Paper",
-        "canonical": "#f9e8dc",
-        "tonalRamp": [
-          "#3b2312",
-          "#733b14",
-          "#a5551c",
-          "#d76e25",
-          "#e28f54",
-          "#eaaf86",
-          "#f3d0b7",
-          "#f9f1eb"
-        ]
-      },
-      "saffron": {
-        "role": "secondary",
-        "displayName": "Saffron",
-        "canonical": "#f5b82e",
-        "tonalRamp": [
-          "#40300c",
-          "#815b06",
-          "#b88209",
-          "#f0aa0b",
-          "#f6be40",
-          "#f9d177",
-          "#fbe4af",
-          "#fbf6ea"
-        ]
-      },
-      "saffron-text": {
-        "role": "secondary",
-        "displayName": "Saffron Text",
-        "canonical": "#2a1a00",
-        "tonalRamp": [
-          "#432d0a",
-          "#875300",
-          "#c17800",
-          "#fb9c00",
-          "#ffb337",
-          "#ffc971",
-          "#ffdfab",
-          "#fcf5e9"
-        ]
-      },
-      "text": {
-        "role": "neutral",
-        "displayName": "Text",
-        "canonical": "#191b2a",
-        "tonalRamp": [
-          "#1f212e",
-          "#323654",
-          "#484e79",
-          "#5e659e",
-          "#8187b4",
-          "#a6aaca",
-          "#cacde0",
-          "#f0f0f5"
+          "#272626",
+          "#454342",
+          "#63615e",
+          "#817e7b",
+          "#9d9b99",
+          "#bab8b6",
+          "#d6d5d4",
+          "#f2f2f2"
         ]
       },
       "text-soft": {
         "role": "neutral",
         "displayName": "Text Soft",
-        "canonical": "#4d5268",
+        "canonical": "#605c59",
         "tonalRamp": [
-          "#22242b",
-          "#393d4d",
-          "#52576f",
-          "#6b7290",
-          "#8c91aa",
-          "#adb1c3",
-          "#cfd1db",
-          "#f1f1f4"
+          "#272625",
+          "#464341",
+          "#64605d",
+          "#827d79",
+          "#9f9a97",
+          "#bbb8b5",
+          "#d7d5d4",
+          "#f3f2f2"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#f9f4f2",
+        "tonalRamp": [
+          "#31221c",
+          "#5c392b",
+          "#84513d",
+          "#ac6a4f",
+          "#c08b76",
+          "#d2ad9e",
+          "#e5cec6",
+          "#f6f1ef"
         ]
       },
       "stop": {
         "role": "neutral",
         "displayName": "Stop",
-        "canonical": "#ad1f1f",
+        "canonical": "#c1121f",
         "tonalRamp": [
-          "#3a1212",
-          "#721414",
-          "#a41d1d",
-          "#d52626",
-          "#e15555",
-          "#e98787",
-          "#f2b8b8",
-          "#f9ecec"
+          "#3e0e12",
+          "#7b0b14",
+          "#b1101c",
+          "#e61525",
+          "#ee4854",
+          "#f37d86",
+          "#f8b2b8",
+          "#faeaeb"
         ]
       }
     },
@@ -355,7 +415,7 @@
       "refersTo": "button-primary",
       "description": "Main action on paper.",
       "html": "<button class=\"ds-primary\">ادفع وأرسل</button>",
-      "css": ".ds-primary{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:#a8174f;color:#fff;border:1.5px solid #a8174f}.ds-primary:focus-visible{outline:3px solid #a8174f;outline-offset:3px}.ds-primary:hover,.ds-primary:active{background:#5a0a2b}"
+      "css": ".ds-primary{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:#2d2c2b;color:#fff;border:1.5px solid #2d2c2b}.ds-primary:focus-visible{outline:3px solid #c04400;outline-offset:3px}.ds-primary:hover,.ds-primary:active{background:#000}"
     },
     {
       "name": "Go Button",
@@ -363,7 +423,7 @@
       "refersTo": "button-go",
       "description": "The one main action on an ink field.",
       "html": "<button class=\"ds-go\">كمّل الهدية</button>",
-      "css": ".ds-go{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:#f5b82e;color:#2a1a00;border:0}.ds-go:focus-visible{outline:3px solid #a8174f;outline-offset:3px}.ds-go:hover,.ds-go:active{background:#ffcf5c}"
+      "css": ".ds-go{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:#ffce00;color:#2d2c2b;border:0}.ds-go:focus-visible{outline:3px solid #c04400;outline-offset:3px}.ds-go:hover,.ds-go:active{background:#ffd84a}"
     },
     {
       "name": "Quiet Button",
@@ -371,7 +431,7 @@
       "refersTo": "button-primary",
       "description": "Everything else.",
       "html": "<button class=\"ds-quiet\">أعد الإرسال</button>",
-      "css": ".ds-quiet{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:transparent;color:#a8174f;border:1.5px solid #dba3b8}.ds-quiet:focus-visible{outline:3px solid #a8174f;outline-offset:3px}.ds-quiet:hover,.ds-quiet:active{background:#fbe9ef}"
+      "css": ".ds-quiet{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;font:600 1rem \"Readex Pro Variable\",sans-serif;background:transparent;color:#2d2c2b;border:1.5px solid #f3bf6a}.ds-quiet:focus-visible{outline:3px solid #c04400;outline-offset:3px}.ds-quiet:hover,.ds-quiet:active{background:#fff3c4}"
     },
     {
       "name": "Field",
@@ -379,34 +439,39 @@
       "refersTo": "field",
       "description": "Label above, help or error below.",
       "html": "<label class=\"ds-field\">الاسم<input></label>",
-      "css": ".ds-field{display:grid;gap:6px;font:500 .95rem \"Readex Pro Variable\",sans-serif}.ds-field input{min-height:48px;padding:9px 13px;border:1.5px solid #9297ad;border-radius:10px;background:#fff}.ds-field input:hover{border-color:#a8174f}.ds-field input:focus-visible{outline:3px solid #a8174f;outline-offset:3px}"
+      "css": ".ds-field{display:grid;gap:6px;font:500 .95rem \"Readex Pro Variable\",sans-serif}.ds-field input{min-height:48px;padding:9px 13px;border:1.5px solid #8f8a86;border-radius:10px;background:#fff}.ds-field input:hover{border-color:#c04400}.ds-field input:focus-visible{outline:3px solid #c04400;outline-offset:3px}"
     },
     {
       "name": "Denomination",
       "kind": "chip",
       "description": "Chooses the amount and with it the ink.",
       "html": "<span class=\"ds-denom\">100</span>",
-      "css": ".ds-denom{display:grid;place-items:center;width:110px;height:56px;border-radius:10px;background:#fff;color:#5a0a2b;border:2px solid #f5b82e;box-shadow:inset 0 0 0 2px #f5b82e;font:400 1.5rem \"Avalan Display\",serif}.ds-denom:hover{background:#fbe9ef}"
+      "css": ".ds-denom{display:grid;place-items:center;width:110px;height:56px;border-radius:10px;background:#fff;color:#2d2c2b;border:2px solid #2d2c2b;box-shadow:inset 0 0 0 2px #2d2c2b;font:400 1.5rem \"Avalan Display\",serif}.ds-denom:hover{background:#fff3c4}"
     }
   ],
   "narrative": {
     "northStar": "The Crisp Note",
-    "overview": "Before Eid, people queue at the bank for new notes because an old one is not a gift. Avalan is that crisp note, made out to one person. Its material is intaglio line work: rosettes and wave bands calculated from the recipient's name, so nobody else's note looks the same.\n\nThe person's name is always the largest thing on the note. Shops appear as words, never as a wall of logos. Colour comes from the amount, as it does on real money, and everything on the page takes its tint from it.\n\nThis language was chosen by the builder while the owner was away. It has not yet been confirmed by the owner.",
+    "overview": "Before Eid, people queue at the bank for new notes because an old one is not a gift. Avalan is that crisp note, made out to one person. Its material is intaglio line work: rosettes and wave bands calculated from the recipient's name, so nobody else's note looks the same.\n\nThe person's name is always the largest thing on the note. Shops appear as words, never as a wall of logos. Colour comes from the amount, as it does on real money, and the page takes its one bright field from it.\n\nThe owner asked for the palette to learn from Headspace: flat, saturated fields on white and warm cream, with charcoal text. The colours were measured on headspace.com on 25 December 2026. Only the colour is borrowed. The engraving, lettering, layout and note are Avalan's own, and no Headspace characters, curves or illustration style are used.",
     "keyCharacteristics": [
       "One full field of ink, one note nearly as wide as the page",
       "Line work that is computed, never imitated texture",
       "Arabic leads; English is set with equal care",
-      "Saffron is reserved for the next step"
+      "One bright field at a time, on white"
     ],
     "rules": [
       {
         "name": "Denomination Rule",
-        "body": "The amount chooses the ink. Set `data-ink`; never pick a tint by hand.",
+        "body": "The amount chooses the colour. Set `data-ink`; never pick one by hand.",
         "section": "colors"
       },
       {
-        "name": "Same Paper Rule",
-        "body": "The page is a paler sheet of the note's own paper: 42% paper mixed into white. No neutral grey or cream page.",
+        "name": "One Field Rule",
+        "body": "A screen shows one bright field at a time, flat, next to white. Colour is not washed over the whole page.",
+        "section": "colors"
+      },
+      {
+        "name": "Dark on Light Rule",
+        "body": "Yellow and pink always carry charcoal text and a charcoal button. Green, blue and purple carry white text and a yellow button.",
         "section": "colors"
       },
       {
@@ -429,12 +494,13 @@
       "Don't imitate real Saudi notes, emblems or portraits.",
       "Don't build a grid of shop logos or a floating plastic card.",
       "Don't run line work behind codes or body text.",
-      "Don't use saffron for anything but the next step or the current choice."
+      "Don't put white text on yellow or pink.",
+      "Don't borrow Headspace's characters, curved edges or illustration."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "bae25bfcd422ad76d0ca30e0c18474d904da99a4abffe01f01fc0be126b4aa79"
+    "digest": "505dd334505835bfc2e68a284c501b443bc5c244c0ae3c661fc29daeb674b756"
   }
 }
