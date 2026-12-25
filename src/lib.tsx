@@ -34,6 +34,11 @@ export const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)
 /** A manage key proves this browser paid. It is never part of a link. */
 export const manageHeader = (token: string): Record<string, string> => { const k = keep.get(`manage:${token}`); return k ? { 'x-manage-key': k } : {}; };
 
+/** The same request keeps its key, so a retry is never charged twice. Any edit gets a new one. */
+export function useOnce() {
+  const last = useRef({ of: '', key: '' });
+  return { key: (request: unknown) => { const of = JSON.stringify(request); if (last.current.of !== of) last.current = { of, key: newKey() }; return last.current.key; }, done: () => { last.current = { of: '', key: '' }; } };
+}
 export function useLoad<T>(path: string | null, headers?: () => Record<string, string>, pollMs = 0) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -156,7 +161,12 @@ export function explain(e: unknown, l: L): string {
     not_yours: ['هذا الرابط للمشاهدة فقط. سجّل الدخول بالجوال الذي دفعت به.', 'This link is view only. Sign in with the phone you paid with.'],
     split_must_match: ['مجموع المبالغ لا يساوي قيمة الهدية.', 'The parts do not add up to the gift.'],
     pot_closed: ['أُغلقت هذه القطّة.', 'This qattah is closed.'],
-    pot_full: [`المتبقي في هذه القطّة ${figure(d?.left ?? 0)} ر.س فقط.`, `Only SAR ${figure(d?.left ?? 0)} more fits in this qattah.`],
+    pot_full: ['هذا المبلغ يتجاوز حد القطّة، وهو 5,000 ر.س. جرّب مبلغاً أقل.', 'That would take the qattah past its SAR 5,000 limit. Try a smaller amount.'],
+    time_too_far: [`اختر موعداً خلال ${d?.days ?? 365} يوماً.`, `Choose a date within ${d?.days ?? 365} days.`],
+    key_reused: ['تغيّر الطلب أثناء الدفع. حدّث الصفحة وأعد المحاولة.', 'The order changed while paying. Reload the page and try again.'],
+    payment_undone: ['لم يكتمل الطلب، وسيعود المبلغ كاملاً. أعد المحاولة.', 'The order did not complete and the full amount is on its way back. Try again.'],
+    link_locked: ['أوقفنا هذا الرابط بعد محاولات كثيرة. اطلب من المرسل إعادة إرسال الهدية.', 'This link is locked after too many tries. Ask the sender to send the gift again.'],
+    number_works: ['لا يتغيّر الرقم إلا إذا تعذّر التوصيل.', 'The number can change only when delivery has failed.'],
     pot_too_small: ['أقل هدية 25 ر.س. انتظر مساهمة أخرى.', 'A gift starts at SAR 25. Wait for another share.'],
     needs_second_person: ['أنت من جهّز هذه الدفعة. يلزم اعتماد شخص آخر.', 'You prepared this list, so someone else must approve it.'],
     low_balance: [`الرصيد ينقصه ${figure(d?.short ?? 0)} ر.س.`, `The balance is short by SAR ${figure(d?.short ?? 0)}.`],

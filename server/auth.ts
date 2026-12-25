@@ -21,8 +21,11 @@ export function readSession(c: Ctx, token: string | undefined): Session {
 }
 export const closeSession = (c: Ctx, token: string | undefined) => { if (token) c.db.run('DELETE FROM sessions WHERE hash=?', c.vault.digest(token)); };
 
-export function requestOtp(c: Ctx, phone: string) {
-  limit(c, `otp-send:${phone}`, 5, 60 * MIN);
+export function requestOtp(c: Ctx, phone: string, from: string) {
+  // Per caller first, so a stranger cannot use up someone else's allowance.
+  limit(c, `otp-from:${from}`, 20, 60 * MIN);
+  limit(c, `otp-send:${from}:${phone}`, 5, 60 * MIN);
+  limit(c, `otp-send:${phone}`, 15, 60 * MIN);
   const code = randomDigits(6);
   c.db.tx(() => {
     c.db.run('INSERT INTO otps(phone,hash,expires_at) VALUES(?,?,?) ON CONFLICT(phone) DO UPDATE SET hash=excluded.hash, expires_at=excluded.expires_at',
@@ -37,8 +40,9 @@ export function verifyOtp(c: Ctx, phone: string, code: string) {
   if (!used) throw new AppError('wrong_code', 401);
   return open(c, 'phone', phone, 7 * 24 * 60 * MIN);
 }
-export function staffLogin(c: Ctx, email: string, password: string) {
-  const key = `login:${email.toLowerCase()}`;
+export function staffLogin(c: Ctx, email: string, password: string, from: string) {
+  const key = `login:${from}:${email.toLowerCase()}`;
+  limit(c, `login-from:${from}`, 60, 15 * MIN);
   limit(c, key, 8, 15 * MIN);
   const s = c.db.get<{ id: string; pass: string }>('SELECT id, pass FROM staff WHERE email=?', email.toLowerCase());
   // Hash even when the account is unknown, so timing does not reveal which emails exist.

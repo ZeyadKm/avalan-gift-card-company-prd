@@ -1,5 +1,5 @@
 import { DAY } from '../shared/rules.ts';
-import { checkCsv } from './business.ts';
+import { checkCsv, creditCompany } from './business.ts';
 import { type Ctx, newId, now } from './ctx.ts';
 import { post } from './ledger.ts';
 import { hashPassword } from './vault.ts';
@@ -33,7 +33,7 @@ export function seed(c: Ctx) {
       ['stf_ops', 'ops@avalan.example', 'عمليات أفالان', 'Avalan operations', 'ops', null, null],
     ];
     for (const [id, email, name_ar, name_en, role, org_id, merchant_id] of staff) c.db.insert('staff', { id, email, name_ar, name_en, role, org_id, merchant_id, pass });
-    post(c, 'company top-up', 'org_sadeem', [['cash', 25_000_00], ['org:org_sadeem', -25_000_00]]);
+    creditCompany(c, 'org_sadeem', 25_000_00);
 
     const k = checkCsv('نورة العتيبي,0501112201,250\nفهد الحربي,0501112202,250\nلمى الشمري,0501112203,400\nعبدالله القحطاني,0501112204,250\nجود الدوسري,0501112205,600');
     const id = newId('bat');
@@ -44,7 +44,8 @@ export function seed(c: Ctx) {
     c.db.insert('pots', { id: pot, token: 'demo-qattah', manage_hash: 'none', title: 'مولودة ريم', occasion: 'newborn', for_name: 'ريم', for_phone: '966501112233', organiser_name: 'هند', organiser_phone: '966501112244', target: 1500_00, closes_at: now(c) + 6 * DAY, created_at: now(c) });
     const shares: [string, string, number][] = [['هند', 'ألف مبروك يا ريم، تتربى بعزكم.', 300], ['أبو سعود', 'الله يجعلها قرة عين لكم.', 200], ['سارة من التسويق', 'بانتظار الصور كل يوم!', 150], ['الفريق الليلي', 'مبروك، ونامي متى ما قدرتي.', 220]];
     shares.forEach(([name, wish, sar], i) => {
-      c.db.insert('shares', { id: newId('shr'), pot_id: pot, idem: `seed-share-${i}`, name, wish, amount: sar * 100, payment_ref: `sbx_seed_${i}`, at: now(c) - (4 - i) * 3_600_000 });
+      c.db.insert('intents', { id: newId('pay'), purpose: 'share', idem: `seed-share-${i}`, print: 'seed', amount: sar * 100, state: 'used', ref: `sbx_seed_${i}`, at: now(c) });
+      c.db.insert('shares', { id: newId('shr'), pot_id: pot, name, wish, amount: sar * 100, payment_ref: `sbx_seed_${i}`, at: now(c) - (4 - i) * 3_600_000 });
       post(c, 'qattah share', pot, [['cash', sar * 100], ['pots_owed', -sar * 100]]);
     });
   });

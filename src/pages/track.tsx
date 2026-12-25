@@ -5,7 +5,7 @@ import { OCC, api, day, explain, manageHeader, moment, sar, stamp, useAction, us
 import { CustodyLine, Note, inkFor } from '../note.tsx';
 import { Field, Loading, PhoneField, Problem } from '../ui.tsx';
 
-interface G { id: string; name: string; phone: string | null; last4: string; amount: number; merchantId: string | null; occasion: Occasion; message: string; status: GiftStatus; sendAt: number; returnsAt: number; thanks: string | null; events: { type: string; detail: string | null; at: number }[] }
+interface G { id: string; name: string; phone: string | null; last4: string | null; amount: number; merchantId: string | null; occasion: Occasion; message: string; status: GiftStatus; sendAt: number; returnsAt: number; thanks: string | null; events: { type: string; detail: string | null; at: number }[] }
 interface T { kind: string; payerName: string; total: number; createdAt: number; canManage: boolean; gifts: G[] }
 
 export function Track({ token }: { token: string }) {
@@ -48,7 +48,7 @@ function Gift({ g, token, canManage, reload }: { g: G; token: string; canManage:
     <article className="gift" data-ink={inkFor(g.amount)} data-status={g.status}>
       <Note name={g.name} amount={g.amount} foot={l(OCC[g.occasion].ar, OCC[g.occasion].en)} />
       <div>
-      <header><h2>{g.name}</h2><b className="money">{sar(g.amount, l)}</b><span>{l(OCC[g.occasion].ar, OCC[g.occasion].en)}{l('،', ',')} <bdi dir="ltr">{g.phone ? localPhone(g.phone) : `•••• ${g.last4}`}</bdi></span></header>
+      <header><h2>{g.name}</h2><b className="money">{sar(g.amount, l)}</b><span>{l(OCC[g.occasion].ar, OCC[g.occasion].en)}{g.phone && <>{l('،', ',')} <bdi dir="ltr">{localPhone(g.phone)}</bdi></>}</span></header>
       {g.status !== 'returned' && <CustodyLine at={reached[g.status]} stopped={g.status === 'failed'} stops={[{ label: l('انطلقت', 'Sent'), when: last('sent') }, { label: l('وصلت', 'Delivered'), when: last('delivered') }, { label: l('فُتحت', 'Opened'), when: last('opened') }, { label: l('اختاروا', 'Chosen'), when: last('claimed') }]} />}
       <p className="status" role="status">{line[g.status]} {live && g.status !== 'scheduled' && l(`إن لم تُستلم عادت إليك في ${day(g.returnsAt, lang)}.`, `If unclaimed, it returns to you on ${day(g.returnsAt, lang)}.`)}</p>
       {g.thanks && <blockquote dir="auto">{g.thanks}<cite>{g.name}</cite></blockquote>}

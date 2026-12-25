@@ -1,18 +1,32 @@
 import {
-  CARD_MONTHS, DAY, type GiftStatus, MAX_SHOPS_PER_GIFT, type Occasion, type PayMethod, REMINDER_DAYS, RETURN_AFTER_DAYS,
+  CARD_MONTHS, DAY, type GiftStatus, MAX_AHEAD_DAYS, MAX_SHOPS_PER_GIFT, type Occasion, type PayMethod, REMINDER_DAYS, RETURN_AFTER_DAYS,
 } from '../shared/rules.ts';
 import type { Session } from './auth.ts';
 import { AppError, type Ctx, clearLimit, inMonths, limit, newId, newSecret, now } from './ctx.ts';
 import { type Line, post } from './ledger.ts';
 import { type OutboxRow, giftMessage, tellPayer } from './messages.ts';
+import { alreadyUsed, backoff, payFor, payRefunds, quietly, refund, sweep } from './payments.ts';
 import { randomDigits } from './vault.ts';
 
 export interface Order { id: string; token: string; manage_hash: string; kind: 'personal' | 'qattah' | 'business'; payer_name: string; payer_phone: string | null; org_id: string | null; pot_id: string | null; batch_id: string | null; total: number; payment_ref: string | null; created_at: number }
-export interface Gift { id: string; order_id: string; token: string; name: string; phone: string; amount: number; merchant_id: string | null; occasion: Occasion; message: string; lang: 'ar' | 'en'; status: GiftStatus; send_at: number; reminders: number; view_hash: string | null; thanks: string | null; created_at: number }
+export interface Gift { id: string; order_id: string; token_enc: string; misses: number; name: string; phone: string; amount: number; merchant_id: string | null; occasion: Occasion; message: string; lang: 'ar' | 'en'; status: GiftStatus; send_at: number; reminders: number; view_hash: string | null; thanks: string | null; created_at: number }
 export interface NewGift { name: string; phone: string; amount: number; merchantId?: string | null; occasion: Occasion; message: string; lang: 'ar' | 'en'; sendAt: number }
 
 const event = (c: Ctx, giftId: string, type: string, detail: string | null = null) => c.db.insert('events', { gift_id: giftId, type, detail, at: now(c) });
 const orderOf = (c: Ctx, g: Gift) => c.db.get<Order>('SELECT * FROM orders WHERE id=?', g.order_id)!;
+const link = (c: Ctx, token = newSecret()) => ({ token_hash: c.vault.digest(`link:${token}`), token_enc: c.vault.seal(token) });
+/** A replaced link locks out whoever held the old one. */
+function newLink(c: Ctx, id: string) {
+  const k = link(c);
+  c.db.run('UPDATE gifts SET token_hash=?, token_enc=?, view_hash=NULL, misses=0 WHERE id=?', k.token_hash, k.token_enc, id);
+  clearLimit(c, `last4:${id}`);
+  return c.db.get<Gift>('SELECT * FROM gifts WHERE id=?', id)!;
+}
+/** Dates have a horizon, so money is never parked for good. */
+export function checkTime(c: Ctx, at: number, days = MAX_AHEAD_DAYS) {
+  if (at < now(c) - 5 * 60_000) throw new AppError('time_in_past');
+  if (at > now(c) + days * DAY) throw new AppError('time_too_far', 422, { days });
+}
 const inList = (s: readonly GiftStatus[]) => s.map((x) => `'${x}'`).join(',');
 
 /** Moves a gift only if it is still in one of the expected states. Returns false if something else got there first. */
@@ -31,7 +45,7 @@ export function createOrder(c: Ctx, o: { kind: Order['kind']; idem: string; paye
   for (const g of o.gifts) {
     const gid = newId('gft');
     c.db.insert('gifts', {
-      id: gid, order_id: id, token: newSecret(), name: g.name, phone: g.phone, amount: g.amount, merchant_id: g.merchantId ?? null,
+      id: gid, order_id: id, ...link(c), name: g.name, phone: g.phone, amount: g.amount, merchant_id: g.merchantId ?? null,
       occasion: g.occasion, message: g.message, lang: g.lang, status: 'scheduled', send_at: Math.max(g.sendAt, t), created_at: t,
     });
     event(c, gid, 'paid');
@@ -46,45 +60,38 @@ export function checkShop(c: Ctx, id: string, amount: number) {
 }
 
 /** US-01 to US-05. Charges first with the caller's idempotency key, then records everything at once. */
-export async function buy(c: Ctx, r: { idem: string; payerName: string; payerPhone: string; method: PayMethod; simulateDecline?: boolean; gifts: NewGift[] }) {
+export async function buy(c: Ctx, r: { idem: string; print: string; payerName: string; payerPhone: string; method: PayMethod; simulateDecline?: boolean; gifts: NewGift[] }) {
   // A replay must prove it is the same buyer, and gets a fresh manage key because only the hash is stored.
   const replay = () => {
-    const o = c.db.get<Order>('SELECT * FROM orders WHERE idem=?', r.idem);
-    if (!o) return undefined;
-    if (o.kind !== 'personal' || o.payer_phone !== r.payerPhone) throw new AppError('conflict', 409);
+    const o = c.db.get<Order>('SELECT * FROM orders WHERE idem=?', `order:${r.idem}`)!;
     const manageKey = newSecret();
     c.db.run('UPDATE orders SET manage_hash=? WHERE id=?', c.vault.digest(manageKey), o.id);
     return { token: o.token, manageKey };
   };
-  const seen = replay();
-  if (seen) return seen;
+  if (alreadyUsed(c, 'order', r.idem, r.print)) return replay();
   for (const g of r.gifts) {
-    if (g.merchantId) checkShop(c, g.merchantId, g.amount);
-    if (g.sendAt < now(c) - 5 * 60_000) throw new AppError('time_in_past');
+    if (g.merchantId != null) checkShop(c, g.merchantId, g.amount);
+    checkTime(c, g.sendAt);
   }
   const total = r.gifts.reduce((s, g) => s + g.amount, 0);
-  const paid = await c.payments.charge({ amount: total, method: r.method, idem: r.idem, simulateDecline: r.simulateDecline });
-  if (!paid.ok) throw new AppError('payment_declined', 402);
-  return c.db.tx(() => {
-    const raced = replay();
-    if (raced) return raced;
-    const o = createOrder(c, { kind: 'personal', idem: r.idem, payerName: r.payerName, payerPhone: r.payerPhone, paymentRef: paid.ref, gifts: r.gifts });
+  return payFor(c, { purpose: 'order', idem: r.idem, print: r.print, amount: total, method: r.method, simulateDecline: r.simulateDecline }, (ref) => {
+    const o = createOrder(c, { kind: 'personal', idem: `order:${r.idem}`, payerName: r.payerName, payerPhone: r.payerPhone, paymentRef: ref, gifts: r.gifts });
     post(c, 'gift paid', o.token, [['cash', total], ['gifts_owed', -total]]);
     return o;
-  });
+  }, replay);
 }
 
 /* ---------- The sender's side ---------- */
 
 export const canManage = (c: Ctx, o: Order, key: string | undefined, s: Session) =>
-  (!!key && c.vault.digest(key) === o.manage_hash) || (!!s.phone && s.phone === o.payer_phone);
+  (!!key && c.vault.digest(key) === o.manage_hash) || (!!s.phone && s.phone === o.payer_phone) || (o.kind === 'business' && !!s.staff?.org_id && s.staff.org_id === o.org_id && s.staff.role === 'approver');
 
 export function track(c: Ctx, token: string, key: string | undefined, s: Session) {
   const o = c.db.get<Order>('SELECT * FROM orders WHERE token=?', token);
   if (!o || o.kind === 'business') throw new AppError('not_found', 404);
   const manage = canManage(c, o, key, s);
   const gifts = c.db.all<Gift>('SELECT * FROM gifts WHERE order_id=? ORDER BY rowid', o.id).map((g) => ({
-    id: g.id, name: g.name, phone: manage ? g.phone : null, last4: g.phone.slice(-4), amount: g.amount, merchantId: g.merchant_id, occasion: g.occasion, message: g.message,
+    id: g.id, name: g.name, phone: manage ? g.phone : null, last4: manage ? g.phone.slice(-4) : null, amount: g.amount, merchantId: g.merchant_id, occasion: g.occasion, message: g.message,
     status: g.status, sendAt: g.send_at, returnsAt: g.send_at + RETURN_AFTER_DAYS * DAY, thanks: g.thanks,
     events: c.db.all<{ type: string; detail: string | null; at: number }>('SELECT type, detail, at FROM events WHERE gift_id=? ORDER BY id', g.id),
   }));
@@ -107,15 +114,15 @@ export function changeNumber(c: Ctx, token: string, giftId: string, phone: strin
   const g = managed(c, token, giftId, key, s);
   c.db.tx(() => {
     c.db.run(`UPDATE outbox SET status='cancelled' WHERE gift_id=? AND status='queued'`, g.id);
-    c.db.run(`UPDATE gifts SET phone=?, token=?, view_hash=NULL, reminders=0, status='scheduled', send_at=MAX(send_at,?) WHERE id=?`, phone, newSecret(), now(c), g.id);
-    clearLimit(c, `last4:${g.id}`);
+    c.db.run(`UPDATE gifts SET phone=?, reminders=0, status='scheduled', send_at=MAX(send_at,?) WHERE id=?`, phone, now(c), g.id);
+    newLink(c, g.id);
     event(c, g.id, 'number_changed');
   });
 }
 export function reschedule(c: Ctx, token: string, giftId: string, at: number, key: Key, s: Session) {
   const g = managed(c, token, giftId, key, s);
   if (g.status !== 'scheduled') throw new AppError('already_sent', 409);
-  if (at < now(c) - 5 * 60_000) throw new AppError('time_in_past');
+  checkTime(c, at);
   c.db.tx(() => { c.db.run('UPDATE gifts SET send_at=? WHERE id=?', at, g.id); event(c, g.id, 'rescheduled'); });
 }
 export function resend(c: Ctx, token: string, giftId: string, key: Key, s: Session) {
@@ -124,7 +131,8 @@ export function resend(c: Ctx, token: string, giftId: string, key: Key, s: Sessi
   limit(c, `resend:${g.id}`, 3, DAY);
   c.db.tx(() => {
     if (g.status === 'failed') c.db.run(`UPDATE gifts SET status='sent' WHERE id=?`, g.id);
-    giftMessage(c, { ...g, sender: orderOf(c, g).payer_name }, 'gift');
+    const fresh = g.misses >= MAX_MISSES ? newLink(c, g.id) : g;
+    giftMessage(c, { ...fresh, sender: orderOf(c, g).payer_name }, 'gift');
     event(c, g.id, 'resent');
   });
 }
@@ -138,7 +146,7 @@ export function returnGift(c: Ctx, g: Gift, reason: 'cancelled' | 'unclaimed') {
     if (!move(c, g.id, LIVE, 'returned')) throw new AppError('already_claimed', 409);
     c.db.run(`UPDATE outbox SET status='cancelled' WHERE gift_id=? AND status='queued'`, g.id);
     const o = orderOf(c, g);
-    let back: Line = ['cash', -g.amount];
+    let back: Line = ['refunds_owed', -g.amount];
     if (o.kind === 'business') back = [`org:${o.org_id}`, -g.amount];
     else if (o.kind === 'qattah') refundShares(c, o.pot_id!);
     else refund(c, o.payment_ref!, g.amount);
@@ -146,9 +154,6 @@ export function returnGift(c: Ctx, g: Gift, reason: 'cancelled' | 'unclaimed') {
     event(c, g.id, 'returned', reason);
     if (reason === 'unclaimed') tellPayer(c, o.payer_phone, 'returned', `لم تُستلم هديتك إلى ${g.name}، وأعدنا لك كامل المبلغ.`, `/t/${o.token}`);
   });
-}
-export function refund(c: Ctx, paymentRef: string, amount: number) {
-  c.db.insert('refunds', { id: newId('rfd'), payment_ref: paymentRef, amount, at: now(c) });
 }
 export function refundShares(c: Ctx, potId: string) {
   for (const s of c.db.all<{ id: string; payment_ref: string; amount: number }>('SELECT id, payment_ref, amount FROM shares WHERE pot_id=? AND refunded=0', potId)) {
@@ -160,12 +165,14 @@ export function refundShares(c: Ctx, potId: string) {
 /* ---------- The recipient's side ---------- */
 
 const giftByToken = (c: Ctx, token: string) => {
-  const g = c.db.get<Gift>('SELECT * FROM gifts WHERE token=?', token);
+  const g = c.db.get<Gift>('SELECT * FROM gifts WHERE token_hash=?', c.vault.digest(`link:${token}`));
   if (!g) throw new AppError('not_found', 404);
   return g;
 };
 const canView = (c: Ctx, g: Gift, key: Key) => !!key && !!g.view_hash && c.vault.digest(key) === g.view_hash;
 
+/** Wrong guesses a link survives in its whole life. After that it must be sent again. */
+const MAX_MISSES = 20;
 /** US-11. Before the check, only the sender's name and occasion are shown. */
 export function receive(c: Ctx, token: string, key: Key) {
   const g = giftByToken(c, token), o = orderOf(c, g);
@@ -185,10 +192,15 @@ export function openGift(c: Ctx, token: string, last4: string) {
   const g = giftByToken(c, token);
   if (g.status === 'returned') throw new AppError('already_returned', 409);
   limit(c, `last4:${g.id}`, 5, 15 * 60_000);
-  if (g.phone.slice(-4) !== last4) throw new AppError('wrong_digits', 401);
+  if (g.misses >= MAX_MISSES) throw new AppError('link_locked', 429);
+  if (g.phone.slice(-4) !== last4) {
+    c.db.run('UPDATE gifts SET misses=misses+1 WHERE id=?', g.id);
+    if (g.misses + 1 === MAX_MISSES) { const o = orderOf(c, g); tellPayer(c, o.payer_phone, 'locked', `حاول شخص فتح هدية ${g.name} مرات كثيرة فأوقفنا الرابط. أعد إرسالها ليصل رابط جديد:`, `/t/${o.token}`); }
+    throw new AppError('wrong_digits', 401);
+  }
   clearLimit(c, `last4:${g.id}`);
   // Keep one stable key per link, so opening on a second device does not sign out the first.
-  const key = c.vault.digest(`view:${g.token}`);
+  const key = c.vault.digest(`view:${token}`);
   c.db.tx(() => {
     c.db.run('UPDATE gifts SET view_hash=? WHERE id=?', c.vault.digest(key), g.id);
     if (move(c, g.id, ['scheduled', 'sent', 'delivered', 'failed'], 'opened')) event(c, g.id, 'opened');
@@ -232,46 +244,46 @@ export function thank(c: Ctx, token: string, key: Key, text: string) {
 
 /* ---------- The clock: sending, retrying, reminding, returning ---------- */
 
+const MAX_SENDS = 8;
 let running = false;
-/** Safe to call as often as you like. */
+/** Safe to call as often as you like. Each item stands alone: one that fails is logged and tried again later. */
 export async function tick(c: Ctx) {
   if (running) return;
   running = true;
   try {
-    const t = now(c);
-    for (const g of c.db.all<Gift>(`SELECT * FROM gifts WHERE status='scheduled' AND send_at<=? ORDER BY send_at LIMIT 500`, t)) {
-      c.db.tx(() => {
-        if (!move(c, g.id, ['scheduled'], 'sent')) return;
-        giftMessage(c, { ...g, sender: orderOf(c, g).payer_name }, 'gift');
-        event(c, g.id, 'sent');
-      });
-    }
-    // SMS fallbacks are queued while this runs, so go round until the queue is empty.
-    for (let batch: OutboxRow[]; (batch = c.db.all<OutboxRow>(`SELECT * FROM outbox WHERE status='queued' ORDER BY id LIMIT 200`)).length; ) {
-      for (const m of batch) {
-        const { delivered } = await c.messaging.send({ channel: m.channel, phone: m.phone, body: m.body, idem: `msg_${m.id}` });
-        c.db.tx(() => settleMessage(c, m, delivered));
-      }
-    }
-    REMINDER_DAYS.forEach((days, i) => {
-      for (const g of c.db.all<Gift>(`SELECT * FROM gifts WHERE status IN ('delivered','opened') AND reminders=? AND send_at<=?`, i, t - days * DAY)) {
-        c.db.tx(() => {
-          giftMessage(c, { ...g, sender: orderOf(c, g).payer_name }, 'reminder');
-          c.db.run('UPDATE gifts SET reminders=reminders+1 WHERE id=?', g.id);
-          event(c, g.id, 'reminded');
-        });
-      }
+    const t = now(c), each = async (what: string, gifts: Gift[], fn: (g: Gift) => void) => { for (const g of gifts) await quietly(`${what} ${g.id}`, () => c.db.tx(() => fn(g))); };
+    await each('sending', c.db.all<Gift>(`SELECT * FROM gifts WHERE status='scheduled' AND send_at<=? ORDER BY send_at LIMIT 500`, t), (g) => {
+      if (!move(c, g.id, ['scheduled'], 'sent')) return;
+      giftMessage(c, { ...g, sender: orderOf(c, g).payer_name }, 'gift');
+      event(c, g.id, 'sent');
     });
-    for (const g of c.db.all<Gift>(`SELECT * FROM gifts WHERE status IN (${inList(LIVE)}) AND send_at<=?`, t - RETURN_AFTER_DAYS * DAY)) returnGift(c, g, 'unclaimed');
-    for (const r of c.db.all<{ id: string; payment_ref: string; amount: number }>(`SELECT * FROM refunds WHERE status='queued'`)) {
-      await c.payments.refund({ ref: r.payment_ref, amount: r.amount, idem: r.id });
-      c.db.run(`UPDATE refunds SET status='done' WHERE id=?`, r.id);
-    }
+    for (const [i, days] of REMINDER_DAYS.entries())
+      await each('reminding', c.db.all<Gift>(`SELECT * FROM gifts WHERE status IN ('delivered','opened') AND reminders=? AND send_at<=?`, i, t - days * DAY), (g) => {
+        giftMessage(c, { ...g, sender: orderOf(c, g).payer_name }, 'reminder');
+        c.db.run('UPDATE gifts SET reminders=reminders+1 WHERE id=?', g.id);
+        event(c, g.id, 'reminded');
+      });
+    await each('returning', c.db.all<Gift>(`SELECT * FROM gifts WHERE status IN (${inList(LIVE)}) AND send_at<=?`, t - RETURN_AFTER_DAYS * DAY), (g) => returnGift(c, g, 'unclaimed'));
+    await sweep(c);
+    await payRefunds(c);
+    await sendMessages(c, t);
   } finally { running = false; }
+}
+async function sendMessages(c: Ctx, t: number) {
+  // SMS fallbacks are queued while this runs, so go round until nothing is due.
+  for (let batch: OutboxRow[]; (batch = c.db.all<OutboxRow>(`SELECT * FROM outbox WHERE status='queued' AND next_at<=? ORDER BY id LIMIT 200`, t)).length; ) {
+    for (const m of batch) {
+      let delivered = false;
+      const answered = await quietly(`message ${m.id}`, async () => { ({ delivered } = await c.messaging.send({ channel: m.channel, phone: m.phone, body: c.vault.open(m.body), idem: `msg_${m.id}` })); });
+      if (!answered && m.attempts + 1 < MAX_SENDS) { c.db.run('UPDATE outbox SET attempts=attempts+1, next_at=? WHERE id=?', now(c) + backoff(m.attempts), m.id); continue; }
+      c.db.tx(() => settleMessage(c, m, delivered));
+    }
+  }
 }
 function settleMessage(c: Ctx, m: OutboxRow, delivered: boolean) {
   // The number may have changed while the provider was answering.
   if (!c.db.run(`UPDATE outbox SET status=? WHERE id=? AND status='queued'`, delivered ? 'delivered' : 'failed', m.id)) return;
+  if (!c.sandbox) c.db.run(`UPDATE outbox SET body='', link=NULL WHERE id=?`, m.id);
   if (!m.gift_id) return;
   const g = c.db.get<Gift>('SELECT * FROM gifts WHERE id=?', m.gift_id)!;
   if (delivered) {

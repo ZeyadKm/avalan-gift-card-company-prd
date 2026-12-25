@@ -1,7 +1,7 @@
 import { type FormEvent, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { MAX_GIFT, MAX_RECIPIENTS, MIN_GIFT, OCCASIONS, type Occasion, type PayMethod, epochToRiyadh, normalisePhone, parseAmount, riyadhToEpoch } from '../../shared/rules.ts';
-import { OCC, api, draft, fullDay, hijri, keep, newKey, sar, useAction, useCatalogue, useLang } from '../lib.tsx';
+import { MAX_GIFT, MAX_RECIPIENTS, MIN_GIFT, OCCASIONS, type Occasion, type PayMethod, epochToRiyadh, isPlainName, normalisePhone, parseAmount, riyadhToEpoch } from '../../shared/rules.ts';
+import { OCC, api, draft, fullDay, hijri, keep, newKey, sar, useAction, useCatalogue, useLang, useOnce } from '../lib.tsx';
 import { Note, inkFor } from '../note.tsx';
 import { Area, Choice, Field, Icon, PayChoice, PhoneField, Problem } from '../ui.tsx';
 
@@ -25,17 +25,18 @@ export function Send() {
   const [decline, setDecline] = useState(false);
   const [tried, setTried] = useState(false);
   const [focus, setFocus] = useState(0);
-  const idem = useRef(newKey());
+  const once = useOnce();
   const form = useRef<HTMLFormElement>(null);
   const { busy, problem, act } = useAction();
 
-  const set = (i: number, p: Partial<Person>) => { idem.current = newKey(); setPeople((all) => all.map((x, j) => (j === i ? { ...x, ...p } : x))); };
-  const checks = people.map((p) => { const a = parseAmount(p.amount); return { name: !p.name.trim(), phone: !normalisePhone(p.phone), amount: a === null || a < MIN_GIFT || a > MAX_GIFT, value: a ?? 0 }; });
+  const set = (i: number, p: Partial<Person>) => { setPeople((all) => all.map((x, j) => (j === i ? { ...x, ...p } : x))); };
+  const checks = people.map((p) => { const a = parseAmount(p.amount); return { name: !p.name.trim() || !isPlainName(p.name), phone: !normalisePhone(p.phone), amount: a === null || a < MIN_GIFT || a > MAX_GIFT, value: a ?? 0 }; });
+  const badPayer = !payerName.trim() || !isPlainName(payerName);
   const total = checks.reduce((s, c) => s + (c.amount ? 0 : c.value), 0);
   const late = when === 'later' && !(riyadhToEpoch(sendAt) > now);
   const chosen = shops.find((s) => s.id === shop);
   const tooSmall = !!chosen && checks.some((c) => !c.amount && c.value < chosen.min);
-  const bad = checks.some((c) => c.name || c.phone || c.amount) || late || tooSmall || !payerName.trim() || !normalisePhone(payerPhone);
+  const bad = checks.some((c) => c.name || c.phone || c.amount) || late || tooSmall || badPayer || !normalisePhone(payerPhone);
   const lead = people[Math.min(focus, people.length - 1)]!, leadAmount = checks[Math.min(focus, people.length - 1)]!.value || 100_00;
   const arrives = useMemo(() => { const t = when === 'later' ? riyadhToEpoch(sendAt) : now; return Number.isNaN(t) ? now : t; }, [when, sendAt, now]);
   const T = (c: boolean, ar: string, en: string) => (tried && c ? l(ar, en) : undefined);
@@ -47,10 +48,11 @@ export function Send() {
       return;
     }
     void act(async () => {
-      const o = await api<{ token: string; manageKey: string }>('/orders', {
-        idem: idem.current, payerName, payerPhone, method, simulateDecline: decline || undefined, lang, occasion, message: message || l(OCC[occasion].wordsAr, OCC[occasion].wordsEn), merchantId: shop || null,
+      const order = {
+        payerName, payerPhone, lang, occasion, message: message || l(OCC[occasion].wordsAr, OCC[occasion].wordsEn), merchantId: shop || null,
         sendAt: when === 'later' ? sendAt : null, gifts: people.map((p, i) => ({ name: p.name.trim(), phone: p.phone, amount: checks[i]!.value })),
-      });
+      };
+      const o = await api<{ token: string; manageKey: string }>('/orders', { ...order, idem: once.key(order), method, simulateDecline: decline || undefined });
       keep.set(`manage:${o.token}`, o.manageKey); keep.set('payerName', payerName); keep.set('payerPhone', payerPhone);
       for (const k of Object.keys(draft) as (keyof typeof draft)[]) delete draft[k];
       go(`/t/${o.token}`);
@@ -64,13 +66,13 @@ export function Send() {
         <h1>{people.length > 1 ? l('هدايا لأكثر من شخص', 'Gifts for several people') : l('لمن الهدية؟', 'Who is it for?')}</h1>
         {people.map((p, i) => (
           <div className="person" key={p.key} onFocus={() => setFocus(i)}>
-            <Field label={l('الاسم', 'Name')} value={p.name} maxLength={60} autoComplete="off" dir="auto" error={T(checks[i]!.name, 'اكتب الاسم', 'Add a name')} onChange={(e) => set(i, { name: e.target.value })} />
+            <Field label={l('الاسم', 'Name')} value={p.name} maxLength={60} autoComplete="off" dir="auto" error={T(checks[i]!.name, 'اكتب الاسم، بلا روابط', 'Add a name, without links')} onChange={(e) => set(i, { name: e.target.value })} />
             <PhoneField label={l('جوال المستلم', 'Their mobile')} autoComplete="off" value={p.phone} error={T(checks[i]!.phone, 'رقم جوال سعودي يبدأ بـ 05', 'A Saudi mobile starting 05')} onChange={(e) => set(i, { phone: e.target.value })} />
             <Field label={l('المبلغ (ر.س)', 'Amount (SAR)')} inputMode="decimal" dir="ltr" value={p.amount} error={T(checks[i]!.amount, 'من 25 إلى 5,000', '25 to 5,000')} onChange={(e) => set(i, { amount: e.target.value })} />
-            {people.length > 1 && <button type="button" className="icon-btn" aria-label={l(`احذف ${p.name || 'هذا الشخص'}`, `Remove ${p.name || 'this person'}`)} onClick={() => { idem.current = newKey(); setPeople((a) => a.filter((_, j) => j !== i)); }}><Icon name="close" /></button>}
+            {people.length > 1 && <button type="button" className="icon-btn" aria-label={l(`احذف ${p.name || 'هذا الشخص'}`, `Remove ${p.name || 'this person'}`)} onClick={() => { setPeople((a) => a.filter((_, j) => j !== i)); }}><Icon name="close" /></button>}
           </div>
         ))}
-        {people.length < MAX_RECIPIENTS && <button type="button" className="add" onClick={() => { idem.current = newKey(); setPeople((a) => [...a, person({ amount: a.at(-1)!.amount })]); setFocus(people.length); }}><Icon name="plus" />{l('أضف شخصاً آخر', 'Add another person')}</button>}
+        {people.length < MAX_RECIPIENTS && <button type="button" className="add" onClick={() => { setPeople((a) => [...a, person({ amount: a.at(-1)!.amount })]); setFocus(people.length); }}><Icon name="plus" />{l('أضف شخصاً آخر', 'Add another person')}</button>}
 
         <h2>{l('المناسبة والكلمة', 'Occasion and message')}</h2>
         <Choice legend={l('المناسبة', 'Occasion')} hideLegend value={occasion} onChange={setOccasion} options={OCCASIONS.map((o) => ({ id: o, label: l(OCC[o].ar, OCC[o].en) }))} />
@@ -91,8 +93,8 @@ export function Send() {
 
         <h2>{l('منك أنت', 'From you')}</h2>
         <div className="pair">
-          <Field label={l('اسمك كما يظهر لهم', 'Your name, as they will see it')} autoComplete="name" maxLength={60} dir="auto" value={payerName} error={T(!payerName.trim(), 'اكتب اسمك', 'Add your name')} onChange={(e) => setPayerName(e.target.value)} />
-          <PhoneField label={l('جوالك', 'Your mobile')} value={payerPhone} hint={l('نخبرك عليه إذا تعثّر التوصيل.', 'So we can tell you if delivery fails.')} error={T(!normalisePhone(payerPhone), 'رقم جوال سعودي يبدأ بـ 05', 'A Saudi mobile starting 05')} onChange={(e) => { idem.current = newKey(); setPayerPhone(e.target.value); }} />
+          <Field label={l('اسمك كما يظهر لهم', 'Your name, as they will see it')} autoComplete="name" maxLength={60} dir="auto" value={payerName} error={T(badPayer, 'اكتب اسمك، بلا روابط', 'Add your name, without links')} onChange={(e) => setPayerName(e.target.value)} />
+          <PhoneField label={l('جوالك', 'Your mobile')} value={payerPhone} hint={l('نخبرك عليه إذا تعثّر التوصيل.', 'So we can tell you if delivery fails.')} error={T(!normalisePhone(payerPhone), 'رقم جوال سعودي يبدأ بـ 05', 'A Saudi mobile starting 05')} onChange={(e) => setPayerPhone(e.target.value)} />
         </div>
         <PayChoice value={method} onChange={setMethod} decline={decline} onDecline={setDecline} />
         <Problem>{tried && bad ? l('راجع الحقول المعلّمة قبل الدفع.', 'Check the marked fields before paying.') : problem}</Problem>

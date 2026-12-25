@@ -7,6 +7,9 @@ export const MAX_SHOPS_PER_GIFT = 3;
 export const RETURN_AFTER_DAYS = 90;
 export const POT_GRACE_DAYS = 14;
 export const REMINDER_DAYS = [3, 14];
+/** How far ahead a gift can be dated, and how long a pot can stay open. */
+export const MAX_AHEAD_DAYS = 365;
+export const POT_MAX_DAYS = 90;
 export const CARD_MONTHS = 24;
 export const BUSINESS_FEE_BPS = 200;
 export const VAT_BPS = 1500;
@@ -40,14 +43,18 @@ export function normalisePhone(input: string): string | null {
   if (d.startsWith('0')) d = d.slice(1);
   return /^5\d{8}$/.test(d) ? `966${d}` : null;
 }
+/** Anything a phone would turn into a link. */
+export const hasLink = (s: string) => /:\/\/|www\.|[\p{L}\d-]{2,}\.[a-z]{2,}/iu.test(s);
+export const isPlainName = (s: string) => !hasLink(s) && !/[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069/@\\]/u.test(s) && !/(\d[\s-]*){7}/.test(latinDigits(s));
 export const localPhone = (p: string) => `0${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8)}`;
 export const maskPhone = (p: string) => `05• ••• ${p.slice(-4)}`;
 
 /** "1,250.50" or "١٢٥٠٫٥" to halalas, or null. */
 export function parseAmount(input: string | number): number | null {
-  const s = latinDigits(String(input)).replace(/٫/g, '.').replace(/[,٬\s]/g, '');
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(s)) return null;
-  return Math.round(Number(s) * 100);
+  const s = latinDigits(String(input)).trim().replace(/٫/g, '.').replace(/٬/g, ',');
+  // A comma counts only as a thousands separator. "25,50" is refused, never read as 2,550.
+  if (!/^(\d{1,9}|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(s)) return null;
+  return Math.round(Number(s.replace(/,/g, '')) * 100);
 }
 
 /** Riyadh has no daylight saving, so a wall-clock time is always +03:00. */
@@ -57,10 +64,12 @@ export const riyadhToEpoch = (local: string) => {
 };
 export const epochToRiyadh = (ms: number) => new Date(ms + 3 * 3_600_000).toISOString().slice(0, 16);
 
+const HEADER = /name|phone|mobile|amount|value|اسم|جوال|هاتف|رقم|مبلغ|قيمة/i;
 export interface CsvRow { line: number; name: string; phone: string; amount: string }
 /** Accepts commas, semicolons or tabs, quoted fields, and an optional header row. */
 export function parseCsv(text: string): CsvRow[] {
   const rows: CsvRow[] = [];
+  let first = true;
   text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((raw, i) => {
     if (!raw.trim()) return;
     const sep = raw.includes('\t') ? '\t' : raw.includes(';') ? ';' : ',';
@@ -73,7 +82,9 @@ export function parseCsv(text: string): CsvRow[] {
     }
     cells.push(cur.trim());
     const [name = '', phone = '', amount = ''] = cells;
-    const header = rows.length === 0 && !/[\d٠-٩]/.test(phone + amount);
+    // Only the first line can be a header, and only if it reads like one. Anything else is a row to check.
+    const header = first && HEADER.test(cells.join(' ')) && !/\d/.test(latinDigits(phone + amount));
+    first = false;
     if (!header) rows.push({ line: i + 1, name, phone, amount });
   });
   return rows;

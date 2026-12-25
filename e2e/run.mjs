@@ -77,6 +77,13 @@ async function loop(lang, viewport, base) {
   await go('/partners'); await btn(/Maha|مها/).click(); await page.locator('.rows a').last().click();
   await btn(/Approve and send|اعتمد وأرسل/).click();
   await page.locator('.invoice').waitFor(); await snap('14-invoice');
+  // A staff gift that cannot be delivered is corrected by the approver.
+  await go('/partners'); await btn(/Khalid|خالد/).click(); await btn(/New list|قائمة جديدة/).click();
+  await page.locator('.panel input[type=text], .panel input:not([type])').first().fill(lang === 'ar' ? 'فريق الدعم' : 'Support team');
+  await page.locator('.panel textarea').first().fill('علي,0501110000,100'); await btn(/Send for approval|أرسل للاعتماد/).click(); await page.locator('.panel').waitFor({ state: 'detached' });
+  await go('/partners'); await btn(/Maha|مها/).click(); await page.locator('.rows a').first().click(); await btn(/Approve and send|اعتمد وأرسل/).click();
+  await page.locator('.alert').waitFor(); await btn(/^(Fix|أصلح)/).click(); await snap('14b-fix');
+  await page.locator('.fix input').fill('0501118888'); await btn(t.upd).click(); await page.locator('.alert').waitFor({ state: 'detached' });
   // US-15 to US-17: qattah.
   await go('/q/demo-qattah'); await page.locator('.pot-cols form input').first().fill(lang === 'ar' ? 'منى' : 'Mona'); await page.locator('.pot-cols form .btn').click(); await page.locator('.wishes li', { hasText: /منى|Mona/ }).first().waitFor(); await snap('15-qattah');
   await go('/qattah'); await page.locator('form').waitFor(); await snap('16-new-qattah');

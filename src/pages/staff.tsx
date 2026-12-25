@@ -80,8 +80,8 @@ export function Ops() {
   const { data: d, error, reload } = useLoad<OpsData>('/ops', undefined, 8000);
   const { busy, problem, act } = useAction();
   if (!d) return <Gate error={error} />;
-  const CHECK: Record<string, [string, string]> = { zero_sum: ['مجموع القيود', 'Sum of all entries'], gifts_owed: ['هدايا لم تُستلم', 'Unclaimed gifts'], cards_owed: ['أرصدة البطاقات', 'Card balances'], pots_owed: ['قطّات مفتوحة', 'Open qattahs'] };
-  const ACT: Record<string, [string, string]> = { 'batch.submit': ['جهّز دفعة', 'Prepared a list'], 'batch.approve': ['اعتمد دفعة', 'Approved a list'], 'batch.reject': ['رفض دفعة', 'Rejected a list'], 'shop.settle': ['حوّل لمتجر', 'Paid a shop'], 'balance.topup': ['أضاف رصيداً', 'Added funds'] };
+  const CHECK: Record<string, [string, string]> = { zero_sum: ['مجموع القيود', 'Sum of all entries'], gifts_owed: ['هدايا لم تُستلم', 'Unclaimed gifts'], cards_owed: ['أرصدة البطاقات', 'Card balances'], pots_owed: ['قطّات مفتوحة', 'Open qattahs'], refunds_owed: ['مبالغ في طريقها للرد', 'Refunds on the way'], cash: ['النقد مقابل مزوّد الدفع', 'Cash against the payment provider'], companies: ['أرصدة الشركات', 'Company balances'], shops: ['مستحقات المتاجر', 'Owed to shops'], income: ['العمولات والرسوم', 'Commission and fees'], vat: ['الضريبة', 'VAT'] };
+  const ACT: Record<string, [string, string]> = { 'batch.submit': ['جهّز دفعة', 'Prepared a list'], 'batch.approve': ['اعتمد دفعة', 'Approved a list'], 'batch.reject': ['رفض دفعة', 'Rejected a list'], 'shop.settle': ['حوّل لمتجر', 'Paid a shop'], 'balance.topup': ['أضاف رصيداً', 'Added funds'], 'gift.number': ['صحّح رقم هدية', 'Corrected a gift number'], 'gift.resend': ['أعاد إرسال هدية', 'Sent a gift again'], 'gift.cancel': ['استرجع هدية', 'Took a gift back'] };
   return (
     <section className="page">
       <div className="bar"><h1>{l('العمليات', 'Operations')}</h1><SignOut /></div>
@@ -89,7 +89,7 @@ export function Ops() {
       <div className="scroll"><table><thead><tr><th scope="col">{l('التحقق', 'Check')}</th><th scope="col">{l('الدفتر', 'Ledger')}</th><th scope="col">{l('السجلات', 'Records')}</th><th scope="col">{l('الفرق', 'Difference')}</th></tr></thead>
         <tbody>{d.proof.checks.map((c) => <tr key={c.id}><th scope="row">{l(...CHECK[c.id]!)}</th><td>{figure(c.ledger)}</td><td>{figure(c.records)}</td><td>{figure(c.ledger - c.records)}</td></tr>)}</tbody></table></div>
       <h2>{l('هدايا متعثرة', 'Stuck gifts')}</h2>
-      {d.stuck.length === 0 ? <p>{l('لا شيء متعثر.', 'Nothing is stuck.')}</p> : <div className="scroll"><table><tbody>{d.stuck.map((g) => <tr key={g.id}><th scope="row">{g.name}</th><td dir="ltr">{g.phone}</td><td>{sar(g.amount, l)}</td><td>{g.kind === 'business' ? l('أبلغ الشركة', 'Tell the company') : l('أُبلغ المرسل', 'Sender was told')}</td></tr>)}</tbody></table></div>}
+      {d.stuck.length === 0 ? <p>{l('لا شيء متعثر.', 'Nothing is stuck.')}</p> : <div className="scroll"><table><tbody>{d.stuck.map((g) => <tr key={g.id}><th scope="row">{g.name}</th><td dir="ltr">{g.phone}</td><td>{sar(g.amount, l)}</td><td>{g.kind === 'business' ? l('ظاهرة للشركة', 'Shown to the company') : l('أُبلغ المرسل', 'Sender was told')}</td></tr>)}</tbody></table></div>}
       <h2>{l('مستحقات المتاجر', 'Owed to shops')}</h2>
       <Problem>{problem}</Problem>
       {d.shops.length === 0 ? <p>{l('لا مستحقات الآن.', 'Nothing owed right now.')}</p> : <table><tbody>{d.shops.map((m) => { const s = shops.find((x) => x.id === m.id); return <tr key={m.id}><th scope="row">{s ? l(s.ar, s.en) : m.id}</th><td>{sar(m.payable, l)}</td><td><button type="button" className="btn btn-quiet" disabled={busy} onClick={() => act(async () => { await api('/ops/settle', { merchantId: m.id }); await reload(); })}>{l('حوّل', 'Pay')}</button></td></tr>; })}</tbody></table>}

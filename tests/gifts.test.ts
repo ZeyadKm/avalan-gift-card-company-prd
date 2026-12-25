@@ -210,7 +210,8 @@ describe('qattah', () => {
     const p = await open(), mk = { 'x-manage-key': p.manageKey };
     for (const a of [100_00, 250_00, 50_00]) await share(p.token, a);
     const pub = (await w.call(`/pots/${p.token}`)).data;
-    expect(pub.collected).toBe(400_00);
+    expect(pub).toMatchObject({ collected: null, progress: 40 });
+    expect((await w.call(`/pots/${p.token}`, undefined, mk)).data.collected).toBe(400_00);
     expect(pub.shares.every((s: any) => s.amount === null)).toBe(true);
     expect(JSON.stringify(pub)).not.toContain('553334444');
     expect((await w.call(`/pots/${p.token}/send`, { message: '', lang: 'ar' })).status).toBe(403);
@@ -239,7 +240,7 @@ describe('qattah', () => {
   it('US-16 a repeated share counts once and the pot cannot exceed the gift limit', async () => {
     const p = await open();
     await share(p.token, 100_00, { idem: 'share-key-same-one' }); await share(p.token, 100_00, { idem: 'share-key-same-one' });
-    expect((await w.call(`/pots/${p.token}`)).data.collected).toBe(100_00);
+    expect((await w.call(`/pots/${p.token}`, undefined, { 'x-manage-key': p.manageKey })).data.collected).toBe(100_00);
     expect((await share(p.token, 4950_00)).data.error).toBe('pot_full');
   });
   it('a pot nobody sends is refunded two weeks after closing', async () => {

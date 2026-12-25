@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { serve } from '@hono/node-server';
+import { getConnInfo } from '@hono/node-server/conninfo';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
@@ -37,7 +38,7 @@ app.use('*', secureHeaders({
   contentSecurityPolicy: { defaultSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'], fontSrc: ["'self'", 'data:'], objectSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'none'"], formAction: ["'self'"] },
   referrerPolicy: 'no-referrer', // Private links must not leak to other sites.
 }));
-app.route('/', createApp(ctx, { transport: 'cookie', secure: ctx.baseUrl.startsWith('https') }));
+app.route('/', createApp(ctx, { transport: 'cookie', secure: ctx.baseUrl.startsWith('https'), from: (x) => getConnInfo(x).remote.address ?? 'unknown' }));
 app.use('*', serveStatic({ root: './dist' }));
 app.get('*', serveStatic({ root: './dist', path: 'index.html' }));
 

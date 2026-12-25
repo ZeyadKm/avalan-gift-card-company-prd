@@ -64,6 +64,7 @@ export function settle(c: Ctx, s: Staff, merchantId: string) {
   c.db.tx(() => {
     const amount = owed(c, `shop:${merchantId}`);
     if (amount <= 0) throw new AppError('nothing_to_settle', 409);
+    c.db.insert('transfers', { id: newId('trf'), kind: 'settlement', party: merchantId, amount, at: now(c) });
     post(c, 'shop settled', merchantId, [[`shop:${merchantId}`, amount], ['cash', -amount]]);
     audit(c, s.id, 'shop.settle', `${merchantId}:${amount}`);
   });

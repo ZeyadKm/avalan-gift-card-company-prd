@@ -2,16 +2,18 @@ import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
-import { DAY, MAX_GIFT, MAX_RECIPIENTS, MIN_GIFT, MIN_SHARE, OCCASIONS, PAY_METHODS, latinDigits, normalisePhone, riyadhToEpoch } from '../shared/rules.ts';
+import { DAY, MAX_GIFT, MAX_RECIPIENTS, MIN_GIFT, MIN_SHARE, OCCASIONS, PAY_METHODS, hasLink, isPlainName, latinDigits, normalisePhone, riyadhToEpoch } from '../shared/rules.ts';
 import * as auth from './auth.ts';
 import * as biz from './business.ts';
 import { AppError, type Ctx, now } from './ctx.ts';
 import * as gifts from './gifts.ts';
+import { quietly } from './payments.ts';
 import * as pots from './pots.ts';
 import * as shops from './shops.ts';
 
 const text = (max: number) => z.string().trim().max(max);
-const name = text(60).min(1);
+/** Names go into messages people trust, so they cannot carry links, numbers to call or line breaks. */
+const name = text(60).min(1).refine(isPlainName);
 const phone = z.string().max(30).transform((s, k) => normalisePhone(s) ?? (k.addIssue({ code: 'custom', message: 'phone' }), z.NEVER));
 const digits = (n: number) => z.string().max(40).transform(latinDigits).pipe(z.string().regex(new RegExp(`^\\d{${n}}$`)));
 const money = (min: number, max: number) => z.number().int().min(min).max(max);
@@ -22,12 +24,15 @@ const when = z.string().transform((s, k) => { const t = riyadhToEpoch(s); return
 /**
  * The whole API. `transport` is "cookie" on a server and "header" in the browser demo, where cookies are not available.
  */
-export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure?: boolean }) {
+export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure?: boolean; from?: (x: Context) => string }) {
   const app = new Hono().basePath('/api');
   const token = (x: Context) => (opts.transport === 'cookie' ? getCookie(x, 'avalan_session') : x.req.header('x-session'));
   const session = (x: Context) => auth.readSession(c, token(x));
   const manageKey = (x: Context) => x.req.header('x-manage-key');
   const viewKey = (x: Context) => x.req.header('x-view-key');
+  const from = (x: Context) => opts.from?.(x) ?? 'local';
+  /** What was asked for, without how it is paid, so a retry matches and an edit does not. */
+  const print = (o: Record<string, unknown>) => { const { idem: _i, method: _m, simulateDecline: _s, ...rest } = o; return c.vault.digest(JSON.stringify(rest)); };
   const p = (x: Context, k: string) => x.req.param(k)!;
   const signedIn = (x: Context, t: string) => {
     if (opts.transport === 'header') return x.json({ session: t });
@@ -41,6 +46,9 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
     if (!r.success) throw new AppError('invalid', 422, { fields: r.error.issues.map((i) => i.path.join('.')) });
     return r.data;
   }
+
+  /** The request is already recorded, so trouble in the queue must not make it look as if it failed. */
+  const soon = () => quietly('queue', () => gifts.tick(c));
 
   app.use('*', bodyLimit({ maxSize: 512 * 1024 }));
   app.use('*', async (x, next) => { await next(); x.header('cache-control', 'no-store'); });
@@ -60,19 +68,19 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
   const gift = z.object({ name, phone, amount: money(MIN_GIFT, MAX_GIFT) });
   app.post('/orders', async (x) => {
     const b = await body(x, z.object({
-      idem, payerName: name, payerPhone: phone, method, simulateDecline: z.boolean().optional(), lang, occasion, message: text(400), merchantId: z.string().nullish(), sendAt: when.nullish(),
+      idem, payerName: name, payerPhone: phone, method, simulateDecline: z.boolean().optional(), lang, occasion, message: text(400), merchantId: z.string().min(1).nullish(), sendAt: when.nullish(),
       gifts: z.array(gift).min(1).max(MAX_RECIPIENTS),
     }));
     const sendAt = b.sendAt ?? now(c);
-    const o = await gifts.buy(c, { ...b, simulateDecline: c.sandbox && b.simulateDecline, gifts: b.gifts.map((g) => ({ ...g, merchantId: b.merchantId, occasion: b.occasion, message: b.message, lang: b.lang, sendAt })) });
-    await gifts.tick(c);
+    const o = await gifts.buy(c, { ...b, print: print(b), simulateDecline: c.sandbox && b.simulateDecline, gifts: b.gifts.map((g) => ({ ...g, merchantId: b.merchantId, occasion: b.occasion, message: b.message, lang: b.lang, sendAt })) });
+    await soon();
     return x.json(o);
   });
   app.get('/orders/:token', (x) => x.json(gifts.track(c, p(x, 'token'), manageKey(x), session(x))));
   app.post('/orders/:token/gifts/:id/number', async (x) => {
     const b = await body(x, z.object({ phone }));
     gifts.changeNumber(c, p(x, 'token'), p(x, 'id'), b.phone, manageKey(x), session(x));
-    await gifts.tick(c);
+    await soon();
     return x.json({});
   });
   app.post('/orders/:token/gifts/:id/time', async (x) => {
@@ -83,7 +91,7 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
   app.post('/orders/:token/gifts/:id/resend', async (x) => {
     await body(x, z.object({}));
     gifts.resend(c, p(x, 'token'), p(x, 'id'), manageKey(x), session(x));
-    await gifts.tick(c);
+    await soon();
     return x.json({});
   });
   app.post('/orders/:token/gifts/:id/cancel', async (x) => {
@@ -100,7 +108,7 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
     gifts.claim(c, p(x, 'token'), viewKey(x), b.parts);
     return x.json({});
   });
-  app.post('/g/:token/thanks', async (x) => { gifts.thank(c, p(x, 'token'), viewKey(x), (await body(x, z.object({ text: text(280).min(1) }))).text); return x.json({}); });
+  app.post('/g/:token/thanks', async (x) => { gifts.thank(c, p(x, 'token'), viewKey(x), (await body(x, z.object({ text: text(280).min(1).refine((s) => !hasLink(s)) }))).text); return x.json({}); });
 
   /* Qattah */
   app.post('/pots', async (x) => {
@@ -110,21 +118,21 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
   app.get('/pots/:token', (x) => x.json(pots.viewPot(c, p(x, 'token'), manageKey(x), session(x))));
   app.post('/pots/:token/shares', async (x) => {
     const b = await body(x, z.object({ idem, name, wish: text(200), amount: money(MIN_SHARE, MAX_GIFT), method, simulateDecline: z.boolean().optional() }));
-    await pots.chipIn(c, p(x, 'token'), { ...b, simulateDecline: c.sandbox && b.simulateDecline });
+    await pots.chipIn(c, p(x, 'token'), { ...b, print: print({ ...b, pot: p(x, 'token') }), simulateDecline: c.sandbox && b.simulateDecline });
     return x.json({});
   });
   app.post('/pots/:token/send', async (x) => {
     const b = await body(x, z.object({ message: text(400), lang }));
     const o = pots.sendPot(c, p(x, 'token'), b.message, b.lang, manageKey(x), session(x));
-    await gifts.tick(c);
+    await soon();
     return x.json(o);
   });
   app.post('/pots/:token/cancel', async (x) => { await body(x, z.object({})); pots.cancelPot(c, p(x, 'token'), manageKey(x), session(x)); return x.json({}); });
 
   /* Signing in */
-  app.post('/otp', async (x) => { auth.requestOtp(c, (await body(x, z.object({ phone }))).phone); await gifts.tick(c); return x.json({}); });
+  app.post('/otp', async (x) => { auth.requestOtp(c, (await body(x, z.object({ phone }))).phone, from(x)); await soon(); return x.json({}); });
   app.post('/otp/verify', async (x) => { const b = await body(x, z.object({ phone, code: digits(6) })); return signedIn(x, auth.verifyOtp(c, b.phone, b.code)); });
-  app.post('/staff/login', async (x) => { const b = await body(x, z.object({ email: text(120), password: z.string().max(200) })); return signedIn(x, auth.staffLogin(c, b.email, b.password)); });
+  app.post('/staff/login', async (x) => { const b = await body(x, z.object({ email: text(120), password: z.string().max(200) })); return signedIn(x, auth.staffLogin(c, b.email, b.password, from(x))); });
   app.post('/logout', (x) => { auth.closeSession(c, token(x)); if (opts.transport === 'cookie') deleteCookie(x, 'avalan_session', { path: '/' }); return x.json({}); });
   app.get('/me', (x) => {
     const s = session(x);
@@ -154,7 +162,14 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
   app.post('/biz/batches/:id/decide', async (x) => {
     const s = approver(x);
     biz.decideBatch(c, s, p(x, 'id'), (await body(x, z.object({ approve: z.boolean() }))).approve);
-    await gifts.tick(c);
+    await soon();
+    return x.json({});
+  });
+
+  app.post('/biz/batches/:id/gifts/:gift', async (x) => {
+    const s = approver(x), b = await body(x, z.object({ action: z.enum(['number', 'resend', 'cancel']), phone: phone.optional() }));
+    biz.fixGift(c, s, p(x, 'id'), p(x, 'gift'), b);
+    await soon();
     return x.json({});
   });
 
@@ -169,7 +184,8 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
 
   /* Only in the sandbox: read the messages that would have been sent, add company funds, move the clock. */
   if (c.sandbox) {
-    app.get('/sandbox/messages', (x) => x.json(c.db.all('SELECT id, phone, channel, kind, body, link, status, at FROM outbox ORDER BY id DESC LIMIT 60')));
+    app.get('/sandbox/messages', (x) => x.json(c.db.all<{ body: string; link: string | null }>('SELECT id, phone, channel, kind, body, link, status, at FROM outbox ORDER BY id DESC LIMIT 60')
+      .map((m) => ({ ...m, body: c.vault.open(m.body), link: m.link && c.vault.open(m.link) }))));
     app.post('/sandbox/advance', async (x) => {
       const b = await body(x, z.object({ days: z.number().int().min(1).max(120) }));
       // Walk day by day so reminders and returns happen in the order they really would.
@@ -182,4 +198,4 @@ export function createApp(c: Ctx, opts: { transport: 'cookie' | 'header'; secure
 }
 
 /** Everything the clock does. */
-export async function run(c: Ctx) { await gifts.tick(c); pots.closeForgottenPots(c); }
+export async function run(c: Ctx) { await gifts.tick(c); await pots.closeForgottenPots(c); }
