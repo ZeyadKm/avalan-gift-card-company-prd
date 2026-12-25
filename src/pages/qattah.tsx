@@ -9,7 +9,7 @@ export function NewPot() {
   const { l } = useLang(), { now } = useCatalogue(), [, go] = useLocation();
   const [f, setF] = useState({ title: '', occasion: 'newborn' as Occasion, forName: '', forPhone: '', organiserName: keep.get('payerName') ?? '', organiserPhone: keep.get('payerPhone') ?? '', target: '500', closesAt: `${epochToRiyadh(now + 7 * 86_400_000).slice(0, 10)}T21:00` });
   const [tried, setTried] = useState(false);
-  const { busy, problem, setProblem, act } = useAction();
+  const { busy, problem, act } = useAction();
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   const target = parseAmount(f.target), badTarget = target === null || target < MIN_GIFT || target > MAX_GIFT;
   const bad = !f.title.trim() || !f.forName.trim() || !normalisePhone(f.forPhone) || !f.organiserName.trim() || !normalisePhone(f.organiserPhone) || badTarget;
@@ -17,7 +17,7 @@ export function NewPot() {
   const phoneMsg = ['رقم جوال سعودي يبدأ بـ 05', 'A Saudi mobile starting 05'] as const;
   const submit = (e: FormEvent) => {
     e.preventDefault(); setTried(true);
-    if (bad) return setProblem(l('راجع الحقول المعلّمة.', 'Check the marked fields.'));
+    if (bad) return;
     void act(async () => { const p = await api<{ token: string; manageKey: string }>('/pots', { ...f, target }); keep.set(`manage:${p.token}`, p.manageKey); keep.set('payerName', f.organiserName); keep.set('payerPhone', f.organiserPhone); go(`/q/${p.token}`); });
   };
   return (
@@ -40,7 +40,7 @@ export function NewPot() {
           <Field label={l('اسمك', 'Your name')} autoComplete="name" maxLength={60} dir="auto" value={f.organiserName} error={E(!f.organiserName.trim(), 'اكتب اسمك', 'Add your name')} onChange={set('organiserName')} />
           <PhoneField label={l('جوالك', 'Your mobile')} value={f.organiserPhone} error={E(!normalisePhone(f.organiserPhone), ...phoneMsg)} onChange={set('organiserPhone')} />
         </div>
-        <Problem>{problem}</Problem>
+        <Problem>{tried && bad ? l('راجع الحقول المعلّمة.', 'Check the marked fields.') : problem}</Problem>
         <button className="btn" disabled={busy}>{l('افتح القطّة', 'Open the qattah')}</button>
       </form>
     </section>
@@ -53,7 +53,7 @@ export function PotPage({ token }: { token: string }) {
   const { data: p, error, reload } = useLoad<Pot>(`/pots/${token}`, () => manageHeader(token), 6000);
   const [name, setName] = useState(''), [wish, setWish] = useState(''), [amount, setAmount] = useState('50');
   const [method, setMethod] = useState<PayMethod>('mada'), [decline, setDecline] = useState(false), [message, setMessage] = useState(''), [asking, setAsking] = useState(false);
-  const [said, setSaid] = useState('');
+  const [said, setSaid] = useState(''), [copied, setCopied] = useState('');
   const idem = useRef(newKey());
   const pay = useAction(), run = useAction();
   if (error && !p) return <section className="page narrow"><h1>{l('تعذّر فتح القطّة', 'Could not open this qattah')}</h1><p>{explain(error, l)}</p></section>;
@@ -64,6 +64,7 @@ export function PotPage({ token }: { token: string }) {
   const ended = { open: '', closed: l('أُغلق باب المساهمة.', 'Contributions have closed.'), sent: l(`أُرسلت إلى ${p.forName}.`, `Sent to ${p.forName}.`), cancelled: l('أُلغيت وعاد لكل واحد مبلغه.', 'Cancelled, and everyone was refunded.') }[p.status];
   return (
     <section className="page pot" data-ink={inkFor(Math.max(p.collected, 25_00))}>
+      <div className="pot-top">
       <Note name={p.forName} amount={p.collected} label={l('منا كلنا إلى', 'From all of us to')} foot={p.title} />
       <div className="pot-head">
         <h1>{p.title}</h1>
@@ -71,14 +72,16 @@ export function PotPage({ token }: { token: string }) {
         <meter min={0} max={p.target} value={p.collected} aria-label={l('المجموع', 'Collected')} />
         <p>{ended || l(`يجمعها ${p.organiser}. تُغلق ${fullDay(p.closesAt, lang)}.`, `Organised by ${p.organiser}. Closes ${fullDay(p.closesAt, lang)}.`)}</p>
       </div>
+      </div>
       <div className="pot-cols">
         <div>
           <h2>{p.shares.length ? l('كتبوا له', 'What people wrote') : l('كن أول من يساهم', 'Be the first')}</h2>
-          <ul className="wishes">{p.shares.map((s, i) => <li key={i}><Rosette name={s.name} /><p dir="auto">{s.wish || l('مساهمة', 'Chipped in')}<cite>{s.name}{s.amount !== null && `، ${sar(s.amount, l)}`}</cite></p></li>)}</ul>
+          <ul className="wishes">{p.shares.map((s, i) => <li key={i}><Rosette name={s.name} /><p dir="auto">{s.wish || l('مساهمة', 'Chipped in')}<cite>{s.name}{s.amount !== null && `${l('،', ',')} ${sar(s.amount, l)}`}</cite></p></li>)}</ul>
         </div>
         <div>
           {open && <form onSubmit={(e) => { e.preventDefault(); void pay.act(async () => { await post('shares', { idem: idem.current, name, wish, amount: a, method, simulateDecline: decline || undefined }); idem.current = newKey(); setWish(''); setName(''); setSaid(l('وصلت مساهمتك، شكراً.', 'Your share is in. Thank you.')); await reload(); }); }}>
             <h2>{l('حط نصيبك', 'Add your share')}</h2>
+            <p role="status" className={said ? 'said said-big' : 'sr'}>{said}</p>
             <div className="pair">
               <Field label={l('اسمك', 'Your name')} required maxLength={60} dir="auto" value={name} onChange={(e) => setName(e.target.value)} />
               <Field label={l('المبلغ (ر.س)', 'Amount (SAR)')} inputMode="decimal" dir="ltr" value={amount} hint={l('لا يراه إلا المنظّم.', 'Only the organiser sees it.')} error={low ? l('أقل مساهمة 10 ر.س', 'The minimum is SAR 10') : undefined} onChange={(e) => { idem.current = newKey(); setAmount(e.target.value); }} />
@@ -87,11 +90,11 @@ export function PotPage({ token }: { token: string }) {
             <PayChoice value={method} onChange={setMethod} decline={decline} onDecline={setDecline} />
             <Problem>{pay.problem}</Problem>
             <button className="btn" disabled={pay.busy || low || !name.trim()}>{l(`ادفع ${low ? '' : sar(a!, l)}`, `Pay ${low ? '' : sar(a!, l)}`)}</button>
-            <p role="status" className={said ? 'said' : 'sr'}>{said}</p>
           </form>}
           {p.isOrganiser && (p.status === 'open' || p.status === 'closed') && <div className="organiser">
             <h2>{l('أنت المنظّم', 'You are the organiser')}</h2>
-            <button type="button" className="btn btn-quiet" onClick={async () => setSaid(await copy(link) ? l('نُسخ الرابط. الصقه في القروب.', 'Link copied. Paste it in the group.') : link)}>{l('انسخ رابط القروب', 'Copy the group link')}</button>
+            <button type="button" className="btn btn-quiet" onClick={async () => setCopied(await copy(link) ? l('نُسخ الرابط. الصقه في القروب.', 'Link copied. Paste it in the group.') : link)}>{l('انسخ رابط القروب', 'Copy the group link')}</button>
+            <p role="status" className={copied ? 'said' : 'sr'}>{copied}</p>
             <Area label={l('كلمة مع الهدية', 'A message with the gift')} max={400} rows={2} value={message} onChange={setMessage} />
             <Problem>{run.problem}</Problem>
             <button type="button" className="btn" disabled={run.busy || p.collected < MIN_GIFT} onClick={() => run.act(async () => { const o = await post('send', { message: message || l(OCC[p.occasion].wordsAr, OCC[p.occasion].wordsEn), lang }); keep.set(`manage:${o.token}`, o.manageKey); go(`/t/${o.token}`); })}>{l(`أرسل ${sar(p.collected, l)} إلى ${p.forName}`, `Send ${sar(p.collected, l)} to ${p.forName}`)}</button>

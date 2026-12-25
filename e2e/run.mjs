@@ -5,7 +5,9 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const { chromium } = createRequire(import.meta.url)('playwright');
 const given = process.argv[2], hash = !!given && /^file:|\.html$/.test(given);
 const shots = process.env.SHOTS; if (shots) mkdirSync(shots, { recursive: true });
@@ -20,7 +22,7 @@ async function server(port) {
   return { base: `http://localhost:${port}`, stop: () => { p.removeAllListeners('exit'); p.on('exit', () => rmSync(dir, { recursive: true, force: true })); p.kill(); } };
 }
 async function loop(lang, viewport, base) {
-  const t = T[lang], ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' }), page = await ctx.newPage(), errors = [];
+  const t = T[lang], ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' }), page = await ctx.newPage(), errors = [], a11y = [];
   page.setDefaultTimeout(15000);
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/40[0-9]|422|429/.test(m.text())) errors.push(m.text()); });
   await ctx.addInitScript((l) => { try { localStorage.setItem('avalan:lang', l); } catch {} }, lang);
@@ -29,6 +31,9 @@ async function loop(lang, viewport, base) {
   const snap = async (n) => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(wide <= 0, `${lang} ${n} scrolls sideways by ${wide}px`);
+    // Accessibility: every screen is scanned against WCAG 2.1 A/AA and axe best practice.
+    await page.evaluate(AXE);
+    for (const v of await page.evaluate(async () => (await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] })).violations.map((x) => `${x.id} (${x.impact}) ×${x.nodes.length}: ${x.nodes[0].html.slice(0, 160)} ${x.nodes[0].any[0]?.message ?? ''}`))) a11y.push(`${lang} ${n}: ${v}`);
     if (shots) await page.screenshot({ path: `${shots}/${lang}-${n}.png`, fullPage: true });
   };
   const btn = (n) => page.getByRole('button', { name: n });
@@ -41,7 +46,7 @@ async function loop(lang, viewport, base) {
   await btn(t.cont).click();
   assert.equal(await page.getByLabel(t.name, { exact: true }).inputValue(), lang === 'ar' ? 'عبدالرحمن' : 'Abdulrahman');
   await btn(t.pay).click(); await snap('02-send-errors');
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-invalid')), 'true');
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-invalid') === 'true');  // focus moves on the next frame
   // US-07: a failing number, then the sender fixes it.
   await page.getByLabel(t.phone).fill('0509990000'); await page.getByLabel(t.me).fill(lang === 'ar' ? 'هند' : 'Hind'); await page.getByLabel(t.mine, { exact: true }).fill('0551237788');
   await snap('03-send'); await btn(t.pay).click();
@@ -77,7 +82,7 @@ async function loop(lang, viewport, base) {
   await go('/qattah'); await page.locator('form').waitFor(); await snap('16-new-qattah');
   // US-24: after all of that, the books balance.
   await go('/partners'); await btn(/Avalan operations|عمليات أفالان/).click(); await page.locator('.verdict[data-ok]').waitFor(); await snap('17-ops');
-  assert.deepEqual(errors, []); console.log(`${lang} ${viewport.width}px: whole loop passed`); await ctx.close();
+  assert.deepEqual(errors, []); assert.deepEqual(a11y, []); console.log(`${lang} ${viewport.width}px: whole loop passed`); await ctx.close();
 }
 const plans = [['ar', { width: 390, height: 844 }, 8791], ['en', { width: 1440, height: 900 }, 8792]];
 const results = await Promise.allSettled(plans.map(async ([lang, viewport, port]) => {

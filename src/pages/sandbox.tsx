@@ -18,7 +18,7 @@ export function Sandbox() {
       <p className="aside-note">{l('رقم ينتهي بـ 0000 يفشل توصيله. ورقم ينتهي بـ 0001 ليس لديه واتساب.', 'A number ending 0000 always fails. A number ending 0001 has no WhatsApp.')}</p>
       <Problem>{problem}</Problem>
       {!data ? <Loading /> : data.length === 0 ? <p>{l('لا رسائل بعد.', 'No messages yet.')} <Link href="/send">{l('أرسل هدية أولاً', 'Send a gift first')}</Link></p> : (
-        <ul className="messages">{data.map((m) => <li key={m.id} data-channel={m.channel}><header><bdi dir="ltr">{localPhone(m.phone)}</bdi><span>{m.channel === 'sms' ? l('رسالة نصية', 'SMS') : l('واتساب', 'WhatsApp')}، {{ delivered: l('وصلت', 'delivered'), failed: l('فشلت', 'failed'), queued: l('في الانتظار', 'queued'), cancelled: l('أُلغيت', 'cancelled') }[m.status]}</span><time>{moment(m.at, lang)}</time></header><p dir="auto">{m.body}</p>{m.link && m.status === 'delivered' && <Link className="link" href={m.link}>{l('افتح الرابط', 'Open the link')}</Link>}</li>)}</ul>
+        <ul className="messages">{data.map((m) => <li key={m.id} data-channel={m.channel}><header><bdi dir="ltr">{localPhone(m.phone)}</bdi><span>{m.channel === 'sms' ? l('رسالة نصية', 'SMS') : l('واتساب', 'WhatsApp')}{l('،', ',')} {{ delivered: l('وصلت', 'delivered'), failed: l('فشلت', 'failed'), queued: l('في الانتظار', 'queued'), cancelled: l('أُلغيت', 'cancelled') }[m.status]}</span><time>{moment(m.at, lang)}</time></header><p dir="auto">{m.body}</p>{m.link && m.status === 'delivered' && <Link className="link" href={m.link}>{l('افتح الرابط', 'Open the link')}</Link>}</li>)}</ul>
       )}
     </section>
   );

@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { MAX_SHOPS_PER_GIFT, type Occasion, latinDigits, parseAmount } from '../../shared/rules.ts';
 import { CAT, OCC, api, day, explain, figure, keep, sar, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
-import { Note, Rosette, inkFor } from '../note.tsx';
+import { Band, Note, Rosette, inkFor } from '../note.tsx';
 import { Area, Icon, Loading, Problem, Qr, copy } from '../ui.tsx';
 
 interface Card { id: string; merchantId: string; amount: number; balance: number; code: string; expiresAt: number }
@@ -62,7 +62,7 @@ function Pick({ g, sender, onDone, headers, token }: { g: Opened; sender: string
   const full = parts.length >= MAX_SHOPS_PER_GIFT;
   return (
     <>
-      <h2>{l('أين تحب تصرفها؟', 'Where would you like to spend it?')}</h2>
+      <h1 className="step">{l('أين تحب تصرفها؟', 'Where would you like to spend it?')}</h1>
       <p>{g.merchantId ? l(`اقترح ${sender} متجراً، وتقدر تغيّره. اختر حتى ثلاثة.`, `${sender} suggested a shop, and you can change it. Choose up to three.`) : l('اختر متجراً، أو وزّعها على ثلاثة.', 'Choose one shop, or divide it between up to three.')}</p>
       <ul className="pick">
         {shops.map((s) => { const on = parts.some((p) => p.id === s.id), no = !on && (full || s.min > g.amount); return (
@@ -85,12 +85,13 @@ function Cards({ cards }: { cards: Card[] }) {
   const [copied, setCopied] = useState('');
   return (
     <>
-      <h2>{l('رموزك جاهزة', 'Your codes are ready')}</h2>
+      <h1 className="step">{l('رموزك جاهزة', 'Your codes are ready')}</h1>
       <p>{l('أظهر الرمز عند الدفع. الصفحة تبقى هنا، ارجع لها متى شئت.', 'Show the code when you pay. This page stays here, so come back any time.')}</p>
       <ul className="cards">{cards.map((c) => { const s = shops.find((x) => x.id === c.merchantId); return (
         <li key={c.id} data-ink={inkFor(c.amount)}>
+          <Band /><Rosette name={s ? l(s.ar, s.en) : ''} />
           <Qr text={c.code} label={l(`رمز QR لمتجر ${s?.ar ?? ''}`, `QR code for ${s?.en ?? ''}`)} />
-          <div><h3>{s && l(s.ar, s.en)}</h3>
+          <div><h2>{s && l(s.ar, s.en)}</h2>
             <p className="code" dir="ltr">{c.code.replace(/(\d{4})(?=\d)/g, '$1 ')}</p>
             <p>{l('المتبقي', 'Balance')} <b>{sar(c.balance, l)}</b>{c.balance !== c.amount && l(` من ${figure(c.amount)}`, ` of ${figure(c.amount)}`)}<br />{l('صالح حتى', 'Valid until')} {day(c.expiresAt, lang)} {new Date(c.expiresAt).getUTCFullYear()}</p>
             <button type="button" className="btn btn-quiet" onClick={async () => setCopied(await copy(c.code) ? c.id : '')}>{copied === c.id ? <><Icon name="check" />{l('نُسخ', 'Copied')}</> : l('انسخ الرمز', 'Copy the code')}</button>

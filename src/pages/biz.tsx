@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { type GiftStatus, OCCASIONS, type Occasion, epochToRiyadh } from '../../shared/rules.ts';
-import { OCC, api, fullDay, moment, sar, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
+import { DEMO, OCC, api, fullDay, moment, sar, useAction, useCatalogue, useLang, useLoad } from '../lib.tsx';
 import { Area, Field, Problem, Qr } from '../ui.tsx';
 import { STATUS } from './mine.tsx';
 import { Gate, SignOut } from './staff.tsx';
@@ -85,9 +85,9 @@ export function BizBatch({ id }: { id: string }) {
       <div className="scroll"><table><tbody>{b.people.map((p, i) => <tr key={i}><th scope="row">{p.name}</th><td dir="ltr">•••• {p.last4}</td><td>{sar(p.amount, l)}</td>{p.status && <td>{l(...STATUS[p.status])}</td>}</tr>)}</tbody></table></div>
       {v && <article className="invoice">
         <header><h2>{l('فاتورة ضريبية', 'Tax invoice')}</h2><p>{v.no}<br />{moment(v.at, lang)}</p></header>
-        <div className="pair"><p>{l('البائع', 'Seller')}<br /><b>{l(v.seller.nameAr, v.seller.name)}</b><br />{l('الرقم الضريبي', 'VAT no.')} <bdi>{v.seller.vatNo}</bdi> {l('(مثال)', '(sample)')}</p><p>{l('المشتري', 'Buyer')}<br /><b>{l(v.buyer.ar, v.buyer.en)}</b><br />{l('الرقم الضريبي', 'VAT no.')} <bdi>{v.buyer.vatNo}</bdi></p></div>
+        <div className="pair"><p>{l('البائع', 'Seller')}<br /><b>{l(v.seller.nameAr, v.seller.name)}</b><br />{l('الرقم الضريبي', 'VAT no.')} <bdi>{v.seller.vatNo}</bdi> {l('(مثال)', '(sample)')}</p><p>{l('المشتري', 'Buyer')}<br /><b>{l(v.buyer.ar, v.buyer.en)}</b><br />{l('الرقم الضريبي', 'VAT no.')} <bdi>{v.buyer.vatNo}</bdi> {l('(مثال)', '(sample)')}</p></div>
         <table><tbody><tr><th scope="row">{l('رسوم خدمة الهدايا', 'Gift service fee')}</th><td>{sar(b.fee, l)}</td></tr><tr><th scope="row">{l('ضريبة القيمة المضافة 15٪', 'VAT, 15%')}</th><td>{sar(b.vat, l)}</td></tr><tr className="sum"><th scope="row">{l('إجمالي الفاتورة', 'Invoice total')}</th><td>{sar(b.fee + b.vat, l)}</td></tr><tr><th scope="row">{l('قيمة القسائم، خارج نطاق الضريبة', 'Voucher face value, outside VAT')}</th><td>{sar(b.face, l)}</td></tr></tbody></table>
-        <div className="invoice-foot"><Qr text={v.qr} label={l('رمز الفاتورة', 'Invoice QR code')} /><button type="button" className="btn btn-quiet" onClick={() => print()}>{l('اطبع', 'Print')}</button></div>
+        <div className="invoice-foot"><Qr text={v.qr} label={l('رمز الفاتورة', 'Invoice QR code')} />{!DEMO && <button type="button" className="btn btn-quiet" onClick={() => print()}>{l('اطبع', 'Print')}</button>}</div>
       </article>}
     </section>
   );

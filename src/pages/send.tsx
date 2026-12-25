@@ -27,7 +27,7 @@ export function Send() {
   const [focus, setFocus] = useState(0);
   const idem = useRef(newKey());
   const form = useRef<HTMLFormElement>(null);
-  const { busy, problem, setProblem, act } = useAction();
+  const { busy, problem, act } = useAction();
 
   const set = (i: number, p: Partial<Person>) => { idem.current = newKey(); setPeople((all) => all.map((x, j) => (j === i ? { ...x, ...p } : x))); };
   const checks = people.map((p) => { const a = parseAmount(p.amount); return { name: !p.name.trim(), phone: !normalisePhone(p.phone), amount: a === null || a < MIN_GIFT || a > MAX_GIFT, value: a ?? 0 }; });
@@ -43,7 +43,6 @@ export function Send() {
   const pay = (e: FormEvent) => {
     e.preventDefault(); setTried(true);
     if (bad) {
-      setProblem(l('راجع الحقول المعلّمة قبل الدفع.', 'Check the marked fields before paying.'));
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
@@ -81,14 +80,14 @@ export function Send() {
         <div className="field"><label htmlFor="shop" className="sr">{l('المتجر', 'Shop')}</label>
           <select id="shop" value={shop} aria-invalid={(tried && tooSmall) || undefined} onChange={(e) => setShop(e.target.value)}>
             <option value="">{l('يختارون بأنفسهم (الأفضل)', 'They choose (recommended)')}</option>
-            {shops.map((s) => <option key={s.id} value={s.id}>{l(s.ar, s.en)}، {l(`من ${s.min / 100} ر.س`, `from SAR ${s.min / 100}`)}</option>)}
+            {shops.map((s) => <option key={s.id} value={s.id}>{l(s.ar, s.en)}{l('،', ',')} {l(`من ${s.min / 100} ر.س`, `from SAR ${s.min / 100}`)}</option>)}
           </select>
           <small>{tooSmall ? l(`هذا المتجر يبدأ من ${chosen!.min / 100} ر.س.`, `This shop starts at SAR ${chosen!.min / 100}.`) : shop ? l('نقترحه عليهم، ويقدرون يغيّرونه.', 'We suggest it to them, and they can still change it.') : l('يوزعونها على متجر إلى ثلاثة.', 'They can divide it between one and three shops.')}</small>
         </div>
 
         <h2>{l('متى توصل؟', 'When should it arrive?')}</h2>
         <Choice legend={l('الوقت', 'Time')} hideLegend value={when} onChange={(v) => { setWhen(v); if (v === 'later' && !sendAt) setSendAt(`${epochToRiyadh(now + 86_400_000).slice(0, 10)}T08:00`); }} options={[{ id: 'now', label: l('الآن', 'Now') }, { id: 'later', label: l('في وقت أحدده', 'At a time I choose') }]} />
-        {when === 'later' && <Field label={l('التاريخ والوقت بتوقيت الرياض', 'Date and time in Riyadh')} type="datetime-local" dir="ltr" value={sendAt} min={epochToRiyadh(now)} error={late ? l('اختر وقتاً قادماً', 'Choose a later time') : undefined} hint={late ? undefined : `${fullDay(arrives, lang)}، ${hijri(arrives, lang)}`} onChange={(e) => setSendAt(e.target.value)} />}
+        {when === 'later' && <Field label={l('التاريخ والوقت بتوقيت الرياض', 'Date and time in Riyadh')} type="datetime-local" dir="ltr" value={sendAt} min={epochToRiyadh(now)} error={late ? l('اختر وقتاً قادماً', 'Choose a later time') : undefined} hint={late ? undefined : `${fullDay(arrives, lang)}${l('،', ',')} ${hijri(arrives, lang)}`} onChange={(e) => setSendAt(e.target.value)} />}
 
         <h2>{l('منك أنت', 'From you')}</h2>
         <div className="pair">
@@ -96,7 +95,7 @@ export function Send() {
           <PhoneField label={l('جوالك', 'Your mobile')} value={payerPhone} hint={l('نخبرك عليه إذا تعثّر التوصيل.', 'So we can tell you if delivery fails.')} error={T(!normalisePhone(payerPhone), 'رقم جوال سعودي يبدأ بـ 05', 'A Saudi mobile starting 05')} onChange={(e) => { idem.current = newKey(); setPayerPhone(e.target.value); }} />
         </div>
         <PayChoice value={method} onChange={setMethod} decline={decline} onDecline={setDecline} />
-        <Problem>{problem}</Problem>
+        <Problem>{tried && bad ? l('راجع الحقول المعلّمة قبل الدفع.', 'Check the marked fields before paying.') : problem}</Problem>
         <div className="paybar">
           <p><span>{people.length > 1 ? l(`${people.length} هدايا، بدون رسوم`, `${people.length} gifts, no fees`) : l('بدون رسوم', 'No fees')}</span><b>{sar(total, l)}</b></p>
           <button className="btn" disabled={busy}>{busy ? l('جارٍ الدفع…', 'Paying…') : when === 'later' ? l('ادفع وجدول', 'Pay and schedule') : l('ادفع وأرسل', 'Pay and send')}</button>

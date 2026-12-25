@@ -18,9 +18,9 @@ export function Home() {
   const start = (e: FormEvent) => { e.preventDefault(); if (wrong) return; Object.assign(draft, { name: name.trim(), amount, occasion: undefined, sendAt: undefined, many: false }); go('/send'); };
 
   return (
-    <div className="home">
-      <section className="hero" data-ink={inkFor(amount)}>
-        <Rosette name={shown} className="hero-rosette" />
+    <div className="home" data-ink={inkFor(amount)}>
+      <section className="hero">
+        <Rosette name={shown} className="hero-rosette" dense />
         <h1>{l('هدية باسمهم، يصرفونها بكيفهم.', 'A gift in their name, spent their way.')}</h1>
         <form onSubmit={start}>
           <Note name={shown} amount={amount} foot={`${day(now, lang)}  ·  ${hijri(now, lang)}`} label={<label htmlFor="to">{l('هدية إلى', 'A gift for')}</label>}>
@@ -53,7 +53,7 @@ export function Home() {
         </div>
         <div>
           <h2>{l('قطّة؟ كلٌّ يدفع نصيبه', 'Chipping in? Everyone pays their own share')}</h2>
-          <p>{l('افتح قطّة وشارك رابطها في القروب. كل واحد يكتب اسمه وأمنيته ويدفع اللي يقدر عليه، وتوصل هدية واحدة منكم كلكم. ما يظهر للقروب كم دفع كل شخص.', 'Open a qattah and drop the link in the group. Everyone adds a name, a wish and whatever they can. It arrives as one gift from all of you, and nobody sees who gave how much.')}</p>
+          <p>{l('افتح قطّة وشارك رابطها في القروب. كل واحد يكتب اسمه وأمنيته ويدفع اللي يقدر عليه، وتوصل هدية واحدة منكم كلكم. ما يظهر للقروب كم دفع كل شخص.', 'Open a qattah and drop the link in the group. Everyone adds a name, a wish and whatever they can. It arrives as one gift from all of you, and the group never sees who gave how much.')}</p>
           <p className="row"><Link className="btn btn-paper" href="/qattah">{l('افتح قطّة', 'Open a qattah')}</Link><Link className="link" href="/q/demo-qattah">{l('شاهد قطّة مثال', 'See an example')}</Link></p>
         </div>
       </section>
@@ -76,7 +76,7 @@ export function Home() {
       <section className="shops">
         <h2>{l('هدية واحدة، وثلاثة متاجر إن أرادوا', 'One gift, up to three shops')}</h2>
         <p>{l('أنت ترسل المبلغ، وهم يوزعونه. هذه متاجر من خيالنا لتجربة الفكرة، وستحل محلها متاجر حقيقية عند الإطلاق.', 'You send the amount, they decide how to divide it. These shops are invented for the demo and will be replaced by real ones at launch.')}</p>
-        <ul>{shops.map((s) => <li key={s.id}><b>{l(s.ar, s.en)}</b><span>{l(...CAT[s.category]!)}، {l(`من ${figure(s.min)} ر.س`, `from ${sar(s.min, l)}`)}</span></li>)}</ul>
+        <ul>{shops.map((s) => <li key={s.id}><b>{l(s.ar, s.en)}</b><span>{l(...CAT[s.category]!)}{l('،', ',')} {l(`من ${figure(s.min)} ر.س`, `from ${sar(s.min, l)}`)}</span></li>)}</ul>
       </section>
 
       <section className="firms" data-ink="violet">
