@@ -29,6 +29,7 @@ async function loop(lang, viewport, base) {
   const go = async (p) => { if (hash) await page.evaluate((x) => { location.hash = x; }, p); else await page.goto(base + p); };
   const at = () => (hash ? new URL(page.url()).hash.slice(1) : new URL(page.url()).pathname);
   const snap = async (n) => {
+    await page.locator('h1').first().waitFor(); // some pages arrive in their own file
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(wide <= 0, `${lang} ${n} scrolls sideways by ${wide}px`);
     // Accessibility: every screen is scanned against WCAG 2.1 A/AA and axe best practice.

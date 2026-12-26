@@ -1,15 +1,17 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useRef, useSyncExternalStore } from 'react';
 import { type BaseLocationHook, Link, Route, Router, Switch, useLocation } from 'wouter';
 import { CatalogueProvider, DEMO, LangProvider, useCatalogue, useLang } from './lib.tsx';
-import { Biz, BizBatch } from './pages/biz.tsx';
 import { Home } from './pages/home.tsx';
-import { Mine } from './pages/mine.tsx';
-import { NewPot, PotPage } from './pages/qattah.tsx';
 import { Receive } from './pages/receive.tsx';
-import { Sandbox } from './pages/sandbox.tsx';
 import { Send } from './pages/send.tsx';
-import { Ops, StaffLogin, Till } from './pages/staff.tsx';
 import { Track } from './pages/track.tsx';
+import { Loading } from './ui.tsx';
+
+/** Sending and receiving load at once. Everything else is fetched when it is first opened. */
+const Biz = lazy(() => import('./pages/biz.tsx').then((m) => ({ default: m.Biz }))), BizBatch = lazy(() => import('./pages/biz.tsx').then((m) => ({ default: m.BizBatch })));
+const NewPot = lazy(() => import('./pages/qattah.tsx').then((m) => ({ default: m.NewPot }))), PotPage = lazy(() => import('./pages/qattah.tsx').then((m) => ({ default: m.PotPage })));
+const Mine = lazy(() => import('./pages/mine.tsx').then((m) => ({ default: m.Mine }))), Sandbox = lazy(() => import('./pages/sandbox.tsx').then((m) => ({ default: m.Sandbox })));
+const Ops = lazy(() => import('./pages/staff.tsx').then((m) => ({ default: m.Ops }))), StaffLogin = lazy(() => import('./pages/staff.tsx').then((m) => ({ default: m.StaffLogin }))), Till = lazy(() => import('./pages/staff.tsx').then((m) => ({ default: m.Till })));
 
 /** The demo is a single file, so its pages live after the #. */
 const subscribe = (f: () => void) => { addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); };
@@ -38,7 +40,7 @@ function Shell() {
         <button type="button" className="lang" lang={lang === 'ar' ? 'en' : 'ar'} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
       </header>
       <main id="main" ref={main} tabIndex={-1}>
-        <Switch>
+        <Suspense fallback={<Loading />}><Switch>
           <Route path="/" component={Home} />
           <Route path="/send" component={Send} />
           <Route path="/t/:token">{(p) => <Track key={p.token} token={p.token} />}</Route>
@@ -53,7 +55,7 @@ function Shell() {
           <Route path="/ops" component={Ops} />
           <Route path="/sandbox" component={Sandbox} />
           <Route><section className="page narrow"><h1>{l('لا يوجد شيء هنا', 'Nothing here')}</h1><p>{l('ربما تغيّر الرابط.', 'The link may have changed.')}</p><Link className="btn" href="/">{l('إلى الرئيسية', 'Go home')}</Link></section></Route>
-        </Switch>
+        </Switch></Suspense>
       </main>
       <footer className="foot">
         <span className="brand">{l('أفالان', 'Avalan')}</span>

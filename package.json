@@ -10,9 +10,11 @@
     "dev": "concurrently -k \"tsx watch server/node.ts\" \"vite\"",
     "build": "tsc --noEmit && vite build",
     "build:demo": "vite build --mode demo",
+    "build:pages": "tsc --noEmit && vite build --mode pages",
     "start": "tsx server/node.ts",
     "test": "vitest run",
     "e2e": "node e2e/run.mjs",
+    "e2e:site": "node e2e/site.mjs",
     "check": "tsc --noEmit && vitest run"
   },
   "dependencies": {

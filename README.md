@@ -14,6 +14,8 @@ npm run build && npm start     # http://localhost:8787
 npm run dev                    # same, with live reload
 ```
 
+`npm run build:pages` writes `dist-pages/`: a static site that needs no server. The API and its database run in the visitor's browser and are kept there, so nobody sees anyone else's test gifts.
+
 `npm run build:demo` writes `dist-demo/index.html`: the whole product in one file, with the database running inside the browser.
 
 ## Look around
@@ -32,19 +34,36 @@ Numbers ending `0000` fail on every channel. Numbers ending `0001` fail on Whats
 
 ```sh
 npm run check                  # types, then unit and API tests
+npm run build && npm run build:pages && npm run e2e:site   # speed headers, link previews, memory between visits
 npm run build && npm run e2e   # whole loop in a browser: phone in Arabic, desktop in English, with an accessibility scan of every screen
 ```
+
+## Put it online
+
+**Static site (what this repository does).** Every push to `main` runs all the checks and, if they pass, puts `dist-pages/` on GitHub Pages. Once, by hand: Settings, Pages, Source: **GitHub Actions**. Pages on a private repository needs a paid GitHub plan.
+
+**With the server.** The `Dockerfile` is for any host that takes a container. The sandbox inbox shows every message to every visitor, so keep it behind a login or a private network.
+
+| Setting | What it is |
+|---|---|
+| `AVALAN_URL` | The public address, starting `https://`. Links, previews and secure cookies depend on it |
+| `AVALAN_KEY` | 64 hex characters that encrypt phone numbers. `openssl rand -hex 32`. Lose it and the data is unreadable |
+| `AVALAN_DATA` | Where the database lives. Mount a disk here (`/data` in the container) |
+| `AVALAN_PROXY_HOPS` | How many proxies the host puts in front, so attempt limits count visitors and not the proxy. Default 0 |
+| `PORT` | Default 8787 |
+
+`/healthz` answers `ok`. Run one copy only: SQLite has a single writer.
 
 ## Find your way
 
 | | |
 |---|---|
 | [docs/PRD.md](docs/PRD.md) | What it is, for whom, the rules, assumptions and launch gates |
-| [docs/USER-STORIES.md](docs/USER-STORIES.md) | US-01 to US-25; test names carry these IDs |
+| [docs/USER-STORIES.md](docs/USER-STORIES.md) | US-01 to US-26; test names carry these IDs |
 | [docs/FLOWS.md](docs/FLOWS.md) | Gift lifecycle, money movement, failure paths |
 | [DESIGN.md](DESIGN.md) | Visual system |
 | `.planning/` | GSD project, requirements, roadmap and per-phase records |
-| `shared/rules.ts` | Every limit, fee and time window, in one place |
+| `shared/rules.ts` | Every limit and time window, in one place |
 | `server/ledger.ts` | Double-entry ledger and the proof that it matches live gifts and cards |
 
 ## The two harnesses

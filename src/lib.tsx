@@ -1,7 +1,8 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Occasion } from '../shared/rules.ts';
 
-export const DEMO = import.meta.env.MODE === 'demo';
+/** No server: the API and its database run in this browser. True for the static site and for the single file. */
+export const DEMO = import.meta.env.MODE === 'demo' || import.meta.env.MODE === 'pages';
 
 /* ---------- Storage that survives private mode and sandboxed frames ---------- */
 const memory = new Map<string, string>();
@@ -14,7 +15,9 @@ export const keep = {
 /* ---------- API ---------- */
 export class ApiError extends Error { constructor(public code: string, public detail: any) { super(code); } }
 let backend: Promise<(p: string, i: RequestInit) => Response | Promise<Response>> | undefined;
-let demoSession = '';
+/** Signed in per tab, so one tab can be the sender and another the shop. */
+const seat = { get() { try { return sessionStorage.getItem('avalan:session') ?? ''; } catch { return ''; } }, set(v: string) { try { sessionStorage.setItem('avalan:session', v); } catch { /* this page only */ } } };
+let demoSession = DEMO ? seat.get() : '';
 export async function api<T = unknown>(path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   const init: RequestInit = { method: body === undefined ? 'GET' : 'POST', headers: { ...headers, ...(body === undefined ? {} : { 'content-type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) };
   let r: Response;
@@ -26,9 +29,16 @@ export async function api<T = unknown>(path: string, body?: unknown, headers: Re
   } catch (e) { if (DEMO) console.error(e); throw new ApiError('offline', null); }
   const data = await r.json().catch(() => ({ error: 'server_error' }));
   if (!r.ok) throw new ApiError(data.error, data.detail);
-  if (DEMO && data.session) demoSession = data.session;
-  if (DEMO && path === '/logout') demoSession = '';
+  if (DEMO && data.session) seat.set(demoSession = data.session);
+  if (DEMO && path === '/logout') seat.set(demoSession = '');
   return data;
+}
+/** Sandbox only: throw this browser's copy away and begin again. */
+export async function startOver() {
+  if (!DEMO) return;
+  (await import('./demo-backend.ts')).forget(); seat.set('');
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('avalan:') && k !== 'avalan:lang') localStorage.removeItem(k); } catch { /* nothing was kept */ }
+  location.reload();
 }
 export const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 /** A manage key proves this browser paid. It is never part of a link. */
