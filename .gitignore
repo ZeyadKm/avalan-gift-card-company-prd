@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-demo/
+dist-pages/
+data/
+.claude/
+.env
+*.db
+test-results/
+.impeccable/review/
