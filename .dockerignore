@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-demo
+dist-pages
+data
+.git
+.claude
+.impeccable
+.planning
+*.zip
+.env
