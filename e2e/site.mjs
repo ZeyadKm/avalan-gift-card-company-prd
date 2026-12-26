@@ -32,17 +32,18 @@ async function server() {
   assert.equal(p.exitCode, 0, 'closes cleanly'); console.log('server: compressed, cached, previewed, closes cleanly');
 }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-/** Served from a folder, as GitHub Pages does. */
+/** Served from a folder, as GitHub Pages does, and under the content rules Netlify sends. */
+const CSP = readFileSync('netlify.toml', 'utf8').match(/Content-Security-Policy = "([^"]+)"/)[1];
 const statics = createServer((q, s) => {
   const path = new URL(q.url, 'http://x').pathname, f = path.startsWith('/avalan/') && join('dist-pages', normalize(path.slice(8) || 'index.html'));
   if (!f || !existsSync(f)) { s.writeHead(404).end(); return; }
-  s.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain' }).end(readFileSync(f));
+  s.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'text/plain', 'content-security-policy': CSP }).end(readFileSync(f));
 });
 async function site() {
   const browser = await chromium.launch(), url = 'http://localhost:8794/avalan/', errors = [];
   try {
     const ctx = await browser.newContext(), page = await ctx.newPage(); page.setDefaultTimeout(15000);
-    ctx.on('weberror', (e) => errors.push(e.error().message)); page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+    ctx.on('weberror', (e) => errors.push(e.error().message)); ctx.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
     await ctx.addInitScript(() => { try { localStorage.setItem('avalan:lang', 'en'); } catch {} });
     await page.goto(url); await page.locator('#to').fill('Noura'); await page.getByRole('button', { name: /Continue the gift/ }).click();
     await page.getByLabel('Their mobile').fill('0509994321'); await page.getByLabel(/Your name, as/).fill('Hind'); await page.getByLabel('Your mobile', { exact: true }).fill('0551237788');

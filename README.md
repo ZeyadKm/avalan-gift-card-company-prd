@@ -40,7 +40,9 @@ npm run build && npm run e2e   # whole loop in a browser: phone in Arabic, deskt
 
 ## Put it online
 
-**Static site (what this repository does).** Every push to `main` runs all the checks and, if they pass, puts `dist-pages/` on GitHub Pages. Once, by hand: Settings, Pages, Source: **GitHub Actions**. Pages on a private repository needs a paid GitHub plan.
+**Static site on Netlify.** Link this repository to a Netlify site. `netlify.toml` holds the rest: every push to `main` is checked, built and put live, and link previews use the site's own address. The repository can stay private.
+
+**Static site on GitHub Pages.** Settings, Pages, Source: **GitHub Actions**. From then on every push to `main` that passes all the checks goes live. Until Pages is on, that step is skipped. A private repository needs a paid GitHub plan.
 
 **With the server.** The `Dockerfile` is for any host that takes a container. The sandbox inbox shows every message to every visitor, so keep it behind a login or a private network.
 

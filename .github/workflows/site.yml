@@ -23,7 +23,7 @@ jobs:
       - run: npm run e2e:site
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.has_pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, pages: write, id-token: write }

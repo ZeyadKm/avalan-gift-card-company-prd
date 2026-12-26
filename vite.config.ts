@@ -14,7 +14,7 @@ const head = (mode: string): Plugin => ({
     handler(html, { bundle }) {
       if (mode === 'demo') return html.replace(/<!--share-->[\s\S]*?<!--\/share-->\n?/, '');
       const fonts = Object.keys(bundle ?? {}).filter((f) => FIRST_FONTS.test(f)).map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href: `${mode === 'pages' ? './' : '/'}${f}` }, injectTo: 'head' as const }));
-      return { html: mode === 'pages' ? html.replaceAll('__SITE__', (process.env.AVALAN_URL ?? '.').replace(/\/$/, '')) : html, tags: fonts };
+      return { html: mode === 'pages' ? html.replaceAll('__SITE__', (process.env.AVALAN_URL ?? (process.env.NETLIFY && process.env.URL) ?? '.').replace(/\/$/, '')) : html, tags: fonts };
     },
   },
 });
